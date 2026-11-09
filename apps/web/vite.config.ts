@@ -475,6 +475,13 @@ export default defineConfig(({ command, mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
+      alias: {
+        // Transformers.js does not export its ONNX runtime files; the Kokoro worker serves them itself.
+        "@t3-onnx-runtime": new URL(
+          "./node_modules/@huggingface/transformers/dist",
+          import.meta.url,
+        ).pathname,
+      },
       dedupe: ["react", "react-dom"],
     },
     // Dev transforms default to esnext, so Safari gets `using` it cannot parse.
