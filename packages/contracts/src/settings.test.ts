@@ -171,6 +171,12 @@ describe("resolveIdleCompaction", () => {
   });
 });
 
+describe("ClientSettings notifications", () => {
+  it("speaks alerts with the sound by default", () => {
+    expect(decodeClientSettings({}).notificationSpeechMode).toBe("with-sound");
+  });
+});
+
 describe("ClientSettings quit confirmation", () => {
   it.each([
     [true, "hold"],
