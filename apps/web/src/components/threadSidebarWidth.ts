@@ -2,7 +2,8 @@ export const THREAD_SIDEBAR_WIDTH_STORAGE_KEY = "chat_thread_sidebar_width";
 const THREAD_SIDEBAR_DEFAULT_WIDTH = 16 * 16;
 const THREAD_SIDEBAR_MIN_WIDTH_REM = 13;
 const THREAD_SIDEBAR_MIN_WIDTH = THREAD_SIDEBAR_MIN_WIDTH_REM * 16;
-export const THREAD_MAIN_CONTENT_MIN_WIDTH = 40 * 16;
+// Keep only a small sliver of the main content visible so the sidebar can grow almost full-width.
+export const THREAD_MAIN_CONTENT_MIN_WIDTH = 12 * 16;
 
 // The sidebar's rows and footer are sized in rem, so a larger interface font needs a wider minimum.
 export function resolveThreadSidebarMinimumWidth(
