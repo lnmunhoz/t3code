@@ -3791,10 +3791,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       paste.context?.records.some((record) => record.kind === "image" || record.kind === "file"),
     );
     const canAttachFiles = !pastedContextHasFiles && activeThreadId !== null && files.length > 0;
-    const htmlImageContent =
-      canAttachFiles && plainText.length > 0
-        ? clipboardHtmlImageContent(event.clipboardData.getData("text/html"))
-        : "none";
+    const html = canAttachFiles && plainText.length > 0 ? event.clipboardData.getData("text/html") : "";
+    const htmlImageContent = clipboardHtmlImageContent(html);
     if (
       folders.length > 0 ||
       (canAttachFiles &&
@@ -3821,9 +3819,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       plainText,
       bypassAutoAttachment,
       // Text that resolved to chips is the message, not the URL a Copy Image puts beside its <img>.
+      // Focus Dot copies a prompt with its screenshot and no HTML; Word's picture of text comes with HTML.
       htmlHasImageAndText:
         htmlImageContent === "image-and-text" ||
-        (pastedContext && htmlImageContent === "only-image"),
+        (pastedContext && htmlImageContent === "only-image") ||
+        (canAttachFiles && plainText.length > 0 && html.length === 0),
     });
     if (imagesBesideText.length > 0) void addComposerAttachments(imagesBesideText);
     if (pastedContext) return;
