@@ -94,7 +94,7 @@ vi.mock(import("../hooks/useSettings"), async (original) => ({
 }));
 vi.mock(import("../threadNotifications"), async (original) => ({
   ...(await original()),
-  playNotificationSound: state.sound,
+  playNotificationAlert: state.sound,
   unlockNotificationAudio: state.unlock,
   setNotificationBadge: state.badge,
 }));
