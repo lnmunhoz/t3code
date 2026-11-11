@@ -23,6 +23,7 @@ import {
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
+import { ArchiveComboSoundSettings } from "./ArchiveComboSoundSettings";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
@@ -132,6 +133,7 @@ function LabsSettings() {
         <SimlockHostsRow />
         <FastWorktreeCheckoutRow />
         <AgentFeedbackRow />
+        <ArchiveComboSoundSettings />
       </SettingsSection>
     </SettingsPageContainer>
   );
