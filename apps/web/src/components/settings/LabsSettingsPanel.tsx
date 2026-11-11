@@ -26,6 +26,7 @@ import { toastManager } from "../ui/toast";
 import { ArchiveComboSoundSettings } from "./ArchiveComboSoundSettings";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { ArchiveSuggestionSettings } from "./ArchiveSuggestionSettings";
 import { Switch } from "../ui/switch";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { ScopedSwitch } from "./ScopedSwitch";
@@ -133,6 +134,9 @@ function LabsSettings() {
         <SimlockHostsRow />
         <FastWorktreeCheckoutRow />
         <AgentFeedbackRow />
+      </SettingsSection>
+      <SettingsSection id="archiving" title="Archiving">
+        <ArchiveSuggestionSettings />
         <ArchiveComboSoundSettings />
       </SettingsSection>
     </SettingsPageContainer>
