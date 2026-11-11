@@ -1,6 +1,7 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
+import { AttentionShortcutSettings } from "./AttentionShortcutSettings";
 import {
   NotificationSettings,
   NotificationSpeechSettings,
@@ -954,6 +955,7 @@ export function GeneralSettingsPanel() {
         <NotificationSettings />
         <NotificationSpeechSettings />
         <NotificationSpeechVoiceSettings />
+        <AttentionShortcutSettings />
         <SettingsRow
           {...setting("in-app-notifications")}
           description={

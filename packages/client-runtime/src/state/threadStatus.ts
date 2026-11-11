@@ -20,6 +20,7 @@ export type ThreadListStatusInput = Pick<
   EnvironmentThreadShell,
   | "hasPendingApprovals"
   | "hasPendingUserInput"
+  | "asksUserQuestion"
   | "pendingSubagentRequest"
   | "pendingGuestMessageCount"
   | "runtime"
@@ -75,6 +76,8 @@ export function resolveThreadRequest(thread: ThreadListStatusInput) {
   if (thread.hasPendingUserInput || thread.pendingSubagentRequest === "user_input") {
     return waitsOnlyOnUserAction(thread) ? "action" : "input";
   }
+  // The last reply asks the user something in plain text (the server's reply check).
+  if (thread.asksUserQuestion === true) return "input";
   // A guest is waiting on the owner; the agent's own requests come first.
   if ((thread.pendingGuestMessageCount ?? 0) > 0) {
     return "request";

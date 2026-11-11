@@ -12,6 +12,8 @@ import {
 import {
   hasUnseenCompletion,
   resolveThreadListStatus,
+  type ThreadListRowStatusInput,
+  type ThreadListStatus,
   type ThreadListStatusInput,
   waitsOnlyOnUserAction,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -899,6 +901,7 @@ type ThreadStatusInput = Pick<
   | "hasActionableProposedPlan"
   | "hasPendingApprovals"
   | "hasPendingUserInput"
+  | "asksUserQuestion"
   | "pendingSubagentRequest"
   | "pendingGuestMessageCount"
   | "interactionMode"
@@ -1181,6 +1184,45 @@ export function resolveWindowTitleThreadStatus(
 
 export { resolveProjectFolderDot as resolveSidebarFolderDot } from "@t3tools/client-runtime/state/thread-list";
 
+/** The agent is blocked until you act: answer, approve, reply to a guest, or lift a usage limit. */
+export function isSidebarAttentionStatus(status: ThreadListStatus): boolean {
+  return (
+    status === "input" ||
+    status === "action" ||
+    status === "approval" ||
+    status === "request" ||
+    status === "limited"
+  );
+}
+
+/**
+ * Where `thread.nextAttention` ranks a thread: 0 blocked on you, 1 an unseen
+ * failure, 2 an unseen completion, null nothing for you to look at.
+ */
+export function resolveThreadAttentionRank(thread: ThreadListRowStatusInput): 0 | 1 | 2 | null {
+  const status = resolveThreadListStatus(thread);
+  if (isSidebarAttentionStatus(status)) return 0;
+  if (status === "failed" && hasUnseenRunFailure(thread)) return 1;
+  if (status === "ready" && hasUnseenCompletion(thread)) return 2;
+  return null;
+}
+
+/**
+ * The thread `thread.nextAttention` opens: the first by rank, keeping list order within a
+ * rank, or the one after the current thread so repeated presses walk the queue.
+ */
+export function resolveNextAttentionThreadKey(input: {
+  threads: ReadonlyArray<{ readonly key: string; readonly rank: 0 | 1 | 2 | null }>;
+  currentThreadKey: string | null;
+}): string | null {
+  const queue = input.threads
+    .filter((thread) => thread.rank !== null)
+    .sort((left, right) => (left.rank ?? 0) - (right.rank ?? 0));
+  const currentIndex = queue.findIndex((thread) => thread.key === input.currentThreadKey);
+  const next = queue[(currentIndex + 1) % queue.length];
+  return next === undefined || next.key === input.currentThreadKey ? null : next.key;
+}
+
 /**
  * Keys the old per-project sidebar saved folder open state under, most
  * specific first, for `resolveProjectExpanded`. Boring folders read and write
@@ -1301,7 +1343,11 @@ export function resolveThreadStatusPill(input: {
     };
   }
 
-  if (thread.hasPendingUserInput || thread.pendingSubagentRequest === "user_input") {
+  if (
+    thread.hasPendingUserInput ||
+    thread.pendingSubagentRequest === "user_input" ||
+    thread.asksUserQuestion === true
+  ) {
     return {
       label: waitsOnlyOnUserAction(thread) ? msg("Needs you") : msg("Awaiting Input"),
       colorClass: "text-indigo-600 dark:text-indigo-300/90",

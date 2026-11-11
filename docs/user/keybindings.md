@@ -68,6 +68,8 @@ Join modifiers and keys with `+` (`mod`, `cmd`/`meta`, `ctrl`/`control`, `alt`/`
 
 Available context keys: `terminalFocus`, `terminalOpen`, `previewFocus`, `previewOpen`, `rightPanelOpen`, `modelPickerOpen`, `usagePageOpen`, `composerFocus`, `draftThreadRoute`, `turnRunning`, `composerEmpty`, `editableFocus`, `isMac`, `isWeb`, `isDesktop`. Unknown keys evaluate to `false`.
 
+`thread.nextAttention` (`mod+shift+u` by default) opens the next thread that needs you: threads waiting on an answer, an approval, a guest request or a usage limit first, then failures and finished threads you have not opened. Press it again to move through the rest. In the desktop app, Settings → General → **Jump to threads that need you** sets a second shortcut that works from any app.
+
 Combine with `!`, `&&`, `||`, and parentheses:
 
 ```json
