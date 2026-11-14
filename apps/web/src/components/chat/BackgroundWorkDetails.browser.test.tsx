@@ -2,6 +2,7 @@ import "~/index.css";
 import {
   EnvironmentId,
   NodeId,
+  type OrchestrationV2BackgroundProgress,
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,

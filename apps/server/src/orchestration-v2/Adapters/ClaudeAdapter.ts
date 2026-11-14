@@ -6,7 +6,11 @@ import {
 } from "@t3tools/shared/toolOutput";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
 import { repeatsAttachmentPrompt } from "@t3tools/provider-core/server/promptSuggestion";
-import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
+import {
+  claudeTaskOutputRoot,
+  tailClaudeTaskOutput,
+  watchClaudeTaskProgress,
+} from "./ClaudeTaskOutputTail.ts";
 import {
   dynamicToolTitle,
   formatReadToolLabel,
@@ -7150,6 +7154,23 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           string,
           { readonly fiber: Fiber.Fiber<void>; readonly stop: Deferred.Deferred<void> }
         >();
+        const taskProgressWatchers = new Map<
+          string,
+          { readonly nativeThreadId: string; readonly stop: Deferred.Deferred<void> }
+        >();
+        const stopTaskProgressWatchers = (
+          ended: (taskId: string, nativeThreadId: string) => boolean,
+        ) =>
+          Effect.forEach(
+            [...taskProgressWatchers].filter(([taskId, watcher]) =>
+              ended(taskId, watcher.nativeThreadId),
+            ),
+            ([taskId, watcher]) => {
+              taskProgressWatchers.delete(taskId);
+              return Deferred.succeed(watcher.stop, undefined);
+            },
+            { discard: true },
+          );
         // Waits for the tail's last read so its output lands before the call settles.
         const stopTaskOutputTail = (toolUseId: string) =>
           Effect.suspend(() => {
@@ -8596,6 +8617,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               nativeThreadId,
             );
             yield* endClaudeMonitorTasks((_taskId, task) => task.nativeThreadId === nativeThreadId);
+            yield* stopTaskProgressWatchers((_taskId, owner) => owner === nativeThreadId);
           });
 
         const forgetAbsorbedWake = (nativeThreadId: string) =>
@@ -12633,6 +12655,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               updated.delete(message.task_id);
               return updated;
             });
+            yield* stopTaskProgressWatchers((taskId) => taskId === message.task_id);
             const turn = input.activeContext;
             const notifiedTask =
               turn !== null &&
@@ -13690,6 +13713,45 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                   Effect.forkIn(sessionScope),
                 );
                 taskOutputTails.set(tailedCall.nativeItemId, { fiber, stop });
+              }
+              if (
+                liveQuery.taskOutputRoot !== undefined &&
+                message.task_type === "local_bash" &&
+                message.is_backgrounded === true &&
+                !taskProgressWatchers.has(message.task_id)
+              ) {
+                const taskId = message.task_id;
+                const threadId = context.input.threadId;
+                const stop = yield* Deferred.make<void>();
+                taskProgressWatchers.set(taskId, {
+                  nativeThreadId: liveQuery.nativeThreadId,
+                  stop,
+                });
+                yield* watchClaudeTaskProgress({
+                  root: liveQuery.taskOutputRoot,
+                  sessionId: message.session_id,
+                  taskId,
+                  stop,
+                  onProgress: (progress) =>
+                    emitProviderEvent({
+                      type: "background_progress.updated",
+                      driver: CLAUDE_PROVIDER,
+                      threadId,
+                      taskId,
+                      progress: progress === null ? null : { taskId, ...progress },
+                    }),
+                }).pipe(
+                  Effect.provideService(FileSystem.FileSystem, fileSystem),
+                  Effect.provideService(Path.Path, path),
+                  Effect.ensuring(
+                    Effect.sync(() => {
+                      if (taskProgressWatchers.get(taskId)?.stop === stop) {
+                        taskProgressWatchers.delete(taskId);
+                      }
+                    }),
+                  ),
+                  Effect.forkIn(sessionScope),
+                );
               }
               context.ignoredTaskIds.add(message.task_id);
               yield* applyBackgroundTaskRosterMessage({

@@ -60,6 +60,19 @@ When the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome) is
 - Turning off **Settings → Browser → Agent browser access** only stops T3 Code from turning it on automatically. Your explicit Claude in Chrome settings still apply. Project settings cannot turn it on.
 - Claude acts on sites under your normal Claude permissions. Your permission mode and rules decide when it asks first.
 
+## Background command progress
+
+While Claude waits on a command it started in the background, the line above the
+composer can show how far the command has got. Have the command print its own
+progress lines:
+
+```
+::progress:: 412/1484 Unit tests
+```
+
+The web and desktop apps show the newest one, as "Unit tests 412 / 1,484" with a small
+bar. The count is optional (`::progress:: Building`), and a bare `::progress::` clears it.
+
 ## OpenRouter and local routers
 
 Create a separate Claude instance with its own config directory (e.g. `~/.claude_openrouter`, after running `/logout` if it had a cached Anthropic login) and set **Environment variables**:
