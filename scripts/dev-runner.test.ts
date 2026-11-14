@@ -15,7 +15,12 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
 
-import { createDevRunnerEnv, resolveModePortOffsets, runDevRunnerWithInput } from "./dev-runner.ts";
+import {
+  claimDesktopRunnerLock,
+  createDevRunnerEnv,
+  resolveModePortOffsets,
+  runDevRunnerWithInput,
+} from "./dev-runner.ts";
 
 const emptyConfigLayer = ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }));
 const netServiceLayer = Layer.succeed(NetService.NetService, {
@@ -33,7 +38,8 @@ function mockProcess(exit: number | PlatformError.PlatformError) {
       ? Effect.succeed(ChildProcessSpawner.ExitCode(exit))
       : Effect.fail(exit);
   return ChildProcessSpawner.makeHandle({
-    pid: ChildProcessSpawner.ProcessId(1),
+    // Not a live PID: the runner's lifecycle checks must not see a real process.
+    pid: ChildProcessSpawner.ProcessId(999_999),
     exitCode,
     exitStatus: Effect.map(exitCode, (code) => ({ _tag: "Exited", code })),
     isRunning: Effect.succeed(false),
@@ -68,6 +74,42 @@ const devServerInput = {
 } as const;
 
 it.layer(NodeServices.layer)("dev-runner", (it) => {
+  describe("claimDesktopRunnerLock", () => {
+    it.effect.each([
+      { name: "claims a checkout no runner holds", holder: undefined, alive: false },
+      { name: "takes over from a runner that died", holder: 4242, alive: false },
+      { name: "refuses while another runner is alive", holder: 4242, alive: true },
+    ])("$name", ({ holder, alive }) =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const lockPath = path.join(yield* fs.makeTempDirectoryScoped(), "runtime", "dev.pid");
+        if (holder !== undefined) {
+          yield* fs.makeDirectory(path.dirname(lockPath), { recursive: true });
+          yield* fs.writeFileString(lockPath, `${holder}\n`);
+        }
+
+        if (alive) {
+          const error = yield* claimDesktopRunnerLock(lockPath, 1001, () => true).pipe(
+            Effect.scoped,
+            Effect.flip,
+          );
+          assert.equal(error.pid, 4242);
+          assert.include(error.message, lockPath);
+          assert.equal(yield* fs.readFileString(lockPath), "4242\n");
+          return;
+        }
+
+        const held = yield* claimDesktopRunnerLock(lockPath, 1001, () => false).pipe(
+          Effect.andThen(fs.readFileString(lockPath)),
+          Effect.scoped,
+        );
+        assert.equal(held, "1001\n");
+        assert.isFalse(yield* fs.exists(lockPath));
+      }).pipe(Effect.scoped),
+    );
+  });
+
   describe("createDevRunnerEnv", () => {
     it.effect.each(["dev", "dev:web", "dev:desktop"] as const)(
       "pins Vite to the host of the URL it announces in %s mode",
@@ -252,7 +294,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
               tailscaleCalls.push(spawned.args);
               return Effect.succeed(
                 ChildProcessSpawner.makeHandle({
-                  pid: ChildProcessSpawner.ProcessId(2),
+                  pid: ChildProcessSpawner.ProcessId(999_998),
                   exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
                   exitStatus: Effect.succeed({
                     _tag: "Exited",
