@@ -73,6 +73,10 @@ progress lines:
 The web and desktop apps show the newest one, as "Unit tests 412 / 1,484" with a small
 bar. The count is optional (`::progress:: Building`), and a bare `::progress::` clears it.
 
+Commands that print no such lines still show progress when they run Playwright (how many of
+its tests are done) or Node's built-in test runner (how many tests have finished). Vitest
+prints nothing until it finishes, so a Vitest run needs its own progress lines.
+
 ## OpenRouter and local routers
 
 Create a separate Claude instance with its own config directory (e.g. `~/.claude_openrouter`, after running `/logout` if it had a cached Anthropic login) and set **Environment variables**:
