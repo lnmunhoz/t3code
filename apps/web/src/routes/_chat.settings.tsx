@@ -1,5 +1,5 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
-import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useLocation, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { RotateCcwIcon } from "lucide-react";
@@ -28,6 +28,10 @@ import {
   getThreadAutoSettlementSearchAvailability,
   isSettingsSearchScopeAvailable,
 } from "../components/settings/settingsSearch";
+import {
+  readLastSettingsPath,
+  saveLastSettingsPath,
+} from "../components/settings/lastSettingsPath";
 
 function RestoreDeviceDefaultsButton({ onRestored }: { onRestored: () => void }) {
   const { changedSettingLabels, restoreDefaults } = useSettingsRestore(onRestored);
@@ -220,6 +224,13 @@ function SettingsRouteLayout() {
 export const Route = createFileRoute("/_chat/settings")({
   validateSearch: validateSettingsRouteSearch,
   search: { middlewares: [retainSettingsScope] },
-  beforeLoad: redirectSettingsEntry,
+  beforeLoad: (args) => {
+    const last = readLastSettingsPath();
+    if (last && args.location.pathname.replace(/\/+$/, "") === "/settings") {
+      throw redirect({ to: last, replace: true });
+    }
+    redirectSettingsEntry(args);
+    if (!args.preload) saveLastSettingsPath(args.location.pathname);
+  },
   component: SettingsRouteLayout,
 });
