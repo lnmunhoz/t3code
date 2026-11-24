@@ -39588,5 +39588,6 @@
   "8534585a870e093d": "Borrar nota",
   "0a13d1d1d83b19ce": "vence hoy",
   "a5ee0231a6b47f4d": "{count, plural, one {{count} día de retraso} other {{count} días de retraso}}",
-  "53ff0f58ff55b360": "{count, plural, one {{count} día restante} other {{count} días restantes}}"
+  "53ff0f58ff55b360": "{count, plural, one {{count} día restante} other {{count} días restantes}}",
+  "b404539547dae339": "Subagentes"
 }

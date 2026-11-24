@@ -47274,5 +47274,6 @@
   "8534585a870e093d": "Удалить заметку",
   "0a13d1d1d83b19ce": "срок сегодня",
   "a5ee0231a6b47f4d": "{count, plural, one {Просрочено на {count} день} few {Просрочено на {count} дня} many {Просрочено на {count} дней} other {Просрочено на {count} дня}}",
-  "53ff0f58ff55b360": "{count, plural, one {Остался {count} день} few {Осталось {count} дня} many {Осталось {count} дней} other {Осталось {count} дня}}"
+  "53ff0f58ff55b360": "{count, plural, one {Остался {count} день} few {Осталось {count} дня} many {Осталось {count} дней} other {Осталось {count} дня}}",
+  "b404539547dae339": "Субагенты"
 }

@@ -39369,5 +39369,6 @@
   "8534585a870e093d": "Effacer la note",
   "0a13d1d1d83b19ce": "échéance aujourd’hui",
   "a5ee0231a6b47f4d": "{count, plural, one {{count} jour de retard} other {{count} jours de retard}}",
-  "53ff0f58ff55b360": "{count, plural, one {{count} jour restant} other {{count} jours restants}}"
+  "53ff0f58ff55b360": "{count, plural, one {{count} jour restant} other {{count} jours restants}}",
+  "b404539547dae339": "Sous-agents"
 }

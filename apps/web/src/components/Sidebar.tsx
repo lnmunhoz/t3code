@@ -3889,6 +3889,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      treeBranch?: "middle" | "last",
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -3916,6 +3917,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             optimisticDrop !== null
                           }
                           thread={thread}
+                          treeBranch={treeBranch}
                           variant={rowVariant}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
@@ -4155,9 +4157,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               onContextMenu={handleProjectFolderContextMenu}
                             />,
                           );
-                          for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
-                          }
+                          folder.threads.forEach((thread, index) => {
+                            items.push(
+                              renderThreadRow(
+                                thread,
+                                "active",
+                                folderRow,
+                                index === folder.threads.length - 1 ? "last" : "middle",
+                              ),
+                            );
+                          });
                           if (showMore || folder.canShowLess) {
                             items.push(
                               <li

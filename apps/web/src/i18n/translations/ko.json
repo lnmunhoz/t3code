@@ -35817,5 +35817,6 @@
   "8534585a870e093d": "메모 지우기",
   "0a13d1d1d83b19ce": "오늘 마감",
   "a5ee0231a6b47f4d": "{count, plural, other {{count}일 지남}}",
-  "53ff0f58ff55b360": "{count, plural, other {{count}일 남음}}"
+  "53ff0f58ff55b360": "{count, plural, other {{count}일 남음}}",
+  "b404539547dae339": "서브에이전트"
 }

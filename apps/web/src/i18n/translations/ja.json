@@ -35731,5 +35731,6 @@
   "8534585a870e093d": "メモをクリア",
   "0a13d1d1d83b19ce": "今日が期限",
   "a5ee0231a6b47f4d": "{count, plural, other {{count} 日超過}}",
-  "53ff0f58ff55b360": "{count, plural, other {残り {count} 日}}"
+  "53ff0f58ff55b360": "{count, plural, other {残り {count} 日}}",
+  "b404539547dae339": "サブエージェント"
 }

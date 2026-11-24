@@ -39495,5 +39495,6 @@
   "8534585a870e093d": "Rensa anteckning",
   "0a13d1d1d83b19ce": "förfaller i dag",
   "a5ee0231a6b47f4d": "{count, plural, one {{count} dag sen} other {{count} dagar sen}}",
-  "53ff0f58ff55b360": "{count, plural, one {{count} dag kvar} other {{count} dagar kvar}}"
+  "53ff0f58ff55b360": "{count, plural, one {{count} dag kvar} other {{count} dagar kvar}}",
+  "b404539547dae339": "Subagenter"
 }

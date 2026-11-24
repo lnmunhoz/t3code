@@ -39557,5 +39557,6 @@
   "8534585a870e093d": "Notiz entfernen",
   "0a13d1d1d83b19ce": "heute fällig",
   "a5ee0231a6b47f4d": "{count, plural, one {{count} Tag überfällig} other {{count} Tage überfällig}}",
-  "53ff0f58ff55b360": "{count, plural, one {{count} Tag übrig} other {{count} Tage übrig}}"
+  "53ff0f58ff55b360": "{count, plural, one {{count} Tag übrig} other {{count} Tage übrig}}",
+  "b404539547dae339": "Subagenten"
 }
