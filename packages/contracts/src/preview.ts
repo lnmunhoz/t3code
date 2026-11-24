@@ -192,6 +192,8 @@ export const PreviewSessionSnapshot = Schema.Struct({
   revealRequest: Schema.optional(Schema.Struct({ id: Schema.String, force: Schema.Boolean })),
   /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
   openerTabId: Schema.optional(PreviewTabId),
+  /** Pinned to its thread's project: every chat in the project shows this same tab. */
+  pinned: Schema.optional(Schema.Boolean),
   updatedAt: Schema.String,
 });
 export type PreviewSessionSnapshot = typeof PreviewSessionSnapshot.Type;
@@ -232,6 +234,7 @@ export const PreviewAdjustInput = Schema.Struct({
   zoomFactor: Schema.optional(PreviewZoomFactor),
   hardReload: Schema.optional(Schema.Boolean),
   clear: Schema.optional(Schema.Literals(["cookies", "cache"])),
+  pinned: Schema.optional(Schema.Boolean),
 });
 export type PreviewAdjustInput = typeof PreviewAdjustInput.Type;
 
@@ -260,7 +263,8 @@ export const PreviewClearProfileInput = Schema.Struct({
 export type PreviewClearProfileInput = typeof PreviewClearProfileInput.Type;
 
 export const PreviewListInput = Schema.Struct({
-  threadId: ThreadId,
+  /** Omitted lists the tabs of every thread. */
+  threadId: Schema.optional(ThreadId),
 });
 export type PreviewListInput = typeof PreviewListInput.Type;
 

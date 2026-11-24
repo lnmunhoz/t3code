@@ -50,6 +50,8 @@ import {
   FileDiff,
   Files,
   Globe2,
+  PinIcon,
+  ListTodo,
   MessagesSquare,
   Plus,
   TerminalSquare,
@@ -678,6 +680,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "tasks":
+      return resolve(msg("Tasks"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -795,6 +799,8 @@ function SurfaceIcon({
           ) : null}
         </>
       );
+    case "tasks":
+      return <ListTodo className="size-3 shrink-0" />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -1052,6 +1058,8 @@ function RightPanelTab(
     title: string;
     audio: TabAudioState;
     audioRuntimeTabId: string | null;
+    /** Fork: a browser tab pinned to the project, shown in each of its chats. */
+    pinned: boolean;
     previewUrl: string | null;
     previewCapturedUrl: string | null;
     theme: "light" | "dark";
@@ -1138,6 +1146,12 @@ function RightPanelTab(
           />
         ) : null}
       </PanelTabCloseButton>
+      {props.pinned ? (
+        <PinIcon
+          className="size-2.5 shrink-0 text-muted-foreground"
+          aria-label={gt("Pinned to project")}
+        />
+      ) : null}
       {audio === "none" || !audioRuntimeTabId ? null : (
         <SharedTooltipTrigger
           render={
@@ -1784,6 +1798,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                       )}
                       audioRuntimeTabId={
                         previewTabId ? (props.previewRuntimeTabId?.(previewTabId) ?? null) : null
+                      }
+                      pinned={
+                        previewTabId ? props.previewSessions[previewTabId]?.pinned === true : false
                       }
                       previewUrl={favicon.url}
                       previewCapturedUrl={favicon.capturedUrl}

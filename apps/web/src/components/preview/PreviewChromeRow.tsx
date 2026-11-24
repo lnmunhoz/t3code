@@ -6,6 +6,7 @@ import {
   ExternalLink,
   MousePointerClick,
   PictureInPicture2,
+  Pin,
 } from "lucide-react";
 import {
   type FormEvent,
@@ -41,6 +42,9 @@ interface Props {
   onCapture?: ((record: boolean) => void) | undefined;
   captureDisabled?: boolean | undefined;
   recording?: boolean | undefined;
+  /** Fork: pins the tab to its project, so every chat of the project shows it. */
+  onTogglePin?: (() => void) | undefined;
+  pinned?: boolean | undefined;
   onPictureInPicture?: (() => void) | undefined;
   pictureInPicture?: boolean | undefined;
   pictureInPictureDisabled?: boolean | undefined;
@@ -71,6 +75,8 @@ export function PreviewChromeRow({
   onCapture,
   captureDisabled,
   recording,
+  onTogglePin,
+  pinned,
   onPictureInPicture,
   pictureInPicture,
   pictureInPictureDisabled,
@@ -269,6 +275,29 @@ export function PreviewChromeRow({
               <span className="absolute right-0.5 top-0.5 size-1.5 motion-safe:animate-status-pulse rounded-full bg-destructive" />
             ) : null}
           </SharedTooltipTrigger>
+        ) : null}
+        {onTogglePin ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={pinned ? "secondary" : "ghost"}
+                  size="icon-xs"
+                  onClick={onTogglePin}
+                  aria-label={pinned ? gt("Unpin from project") : gt("Pin to project")}
+                  aria-pressed={pinned ? "true" : "false"}
+                  type="button"
+                />
+              }
+            >
+              <Pin className={cn(pinned && "text-primary")} />
+            </TooltipTrigger>
+            <TooltipPopup>
+              {pinned
+                ? gt("Unpin from project")
+                : gt("Pin to project: show this tab in every chat of the project")}
+            </TooltipPopup>
+          </Tooltip>
         ) : null}
         {onPictureInPicture ? (
           <SharedTooltipTrigger

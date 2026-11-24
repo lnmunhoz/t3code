@@ -42,6 +42,7 @@ import * as TerminalManager from "../terminal/Manager.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { makeForegroundWorkTracker } from "./foregroundWork.ts";
 import * as ProjectStore from "./ProjectStore.ts";
+import * as ResourceCleanupService from "./ResourceCleanupService.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
 import {
   legacyThreadPullRequestKey,
@@ -380,6 +381,7 @@ export const make = Effect.gen(function* () {
     quietOpenReadAt.clear();
   });
   const terminals = yield* TerminalManager.TerminalManager;
+  const resourceCleanup = yield* ResourceCleanupService.ResourceCleanupService;
   const projectScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
   // Repeated thread.settled retains settledAt; run the action only once per settlement.
   const settleActionRunAt = new Map<ThreadId, number>();
@@ -1000,6 +1002,14 @@ export const make = Effect.gen(function* () {
           ? settled.settledAt
           : null;
       yield* terminals.closeOnSettle({ threadId });
+      yield* resourceCleanup.cleanupPreviews(threadId, { keepPinned: true }).pipe(
+        Effect.catch((cause) =>
+          Effect.logWarning("closing a settled thread's browser tabs failed", {
+            threadId,
+            cause,
+          }),
+        ),
+      );
       if (settledAt === null) return;
       yield* runSettleScript(threadId, settledAt).pipe(FiberSet.run(settleScriptRuns));
     },

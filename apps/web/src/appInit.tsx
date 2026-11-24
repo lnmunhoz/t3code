@@ -26,6 +26,9 @@ import { startThreadNotifications } from "./components/ThreadNotificationCoordin
 import { startGitHubStarPromptSync } from "./components/GitHubStarPrompt";
 import { startAgentOpenedPreviews } from "./components/preview/agentOpenedPreviews";
 import { startMainAppLocationTracking } from "./components/sidebar/mainAppLocation";
+import { startTaskWatcher } from "./components/tasks/taskWatcher";
+import { isTasksPopout, startTasksPopoutThreadOpening } from "./components/tasks/tasksPopout";
+import { startWaitingAlerts } from "./components/tasks/taskLive";
 import { APP_BASE_NAME, APP_DISPLAY_NAME, APP_STAGE_LABEL } from "./branding";
 import { resolveServerBackedAppDisplayName, resolveWindowTitle } from "./branding.logic";
 import { isElectron } from "./env";
@@ -278,6 +281,19 @@ export function startAppServices(): AppRouter {
   installDesktopPasteAsText(window.desktopBridge, window);
   guardDomAgainstPageTranslation();
 
+  // Fork: the Tasks window shows only the Tasks page. The app-wide services (the watcher,
+  // notifications, announcements, migrations, location tracking) run once, in the main window.
+  if (isTasksPopout) {
+    startClientAppearance();
+    startI18n();
+    startHostEnvironmentLookup();
+    startEnvironmentThemeRepaint();
+    startThemeBackground();
+    startBrowserChromeThemeSync(router);
+    document.title = "Tasks";
+    return router;
+  }
+
   startClientAppearance();
   startI18n();
   void whenLocaleReady().then(() => startDocumentTitle(router));
@@ -316,6 +332,10 @@ export function startAppServices(): AppRouter {
   startWorkspaceFocus(router);
   startThreadVisitedMigration(appAtomRegistry);
   startSshPasswordPromptQueue();
+
+  if (isElectron) startTaskWatcher(appAtomRegistry);
+  if (isElectron) startTasksPopoutThreadOpening(router);
+  if (isElectron) startWaitingAlerts(appAtomRegistry);
 
   return router;
 }
