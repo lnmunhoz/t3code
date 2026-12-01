@@ -6,9 +6,16 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-01 — Stable install can build while Stable is open
+
+**What:** `scripts/install-stable-app.sh --when-quit` builds the app while T3 Code Stable is still running, waits for it to quit, then installs the new build and reopens it. Without the flag it still refuses to run while Stable is open.
+
+**Why:** After the upstream sync, Stable kept running the old 0.1.11 build, because the install couldn't run from a thread inside Stable. Now the long build happens in the background and only a quit is needed.
+
 ## 2026-12-01 — Synced with upstream Nightly v0.1.14-nightly.20261130.5508
 
 **What:** Rebased all 34 customizations from `v0.1.12-nightly.20261122.5071` onto `v0.1.14-nightly.20261130.5508` (2,477 upstream commits). The old branch is kept as `backup/custom-nightly-pre-20261201`. Where upstream had changed the same code:
+
 - Pasted image + text: upstream now handles a paste with an image and text itself, but only when the clipboard's HTML holds both. The custom `pastedTextBesideAttachments` is gone; instead `ChatComposer` also attaches the image when the paste has no HTML at all (Focus Dot), so Word's picture of its text still isn't attached.
 - Sidebar: upstream added its own subagent badge on rows. The custom badge was dropped; upstream's badge now counts foreground subagents too (`countPendingSubagents`). Tree lines, the unread pulse, "Waiting on / Working with N subagents" and the needs-you dot were re-applied onto upstream's new row markup.
 - Subagent rows above the chat: a subagent running on a linked environment goes through upstream's Details popover ("Open subagent"), which can reach that machine; it no longer gets a local row.

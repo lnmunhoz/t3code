@@ -4,7 +4,12 @@
 # settings (~/.t3/userdata), so only one of the two can be open at a time, with its
 # own Electron profile and no auto-updates, so it keeps working while the dev
 # checkout is mid-change. Run it again to update the app to the checkout's state.
+# With --when-quit it builds while the app is open, waits for you to quit it,
+# then installs and reopens it.
 set -euo pipefail
+
+WHEN_QUIT=0
+[[ "${1:-}" == "--when-quit" ]] && WHEN_QUIT=1
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$(dirname "$REPO")/$(basename "$REPO")-stable-build"
@@ -13,8 +18,12 @@ APP="$HOME/Applications/$APP_NAME.app"
 BUNDLE_ID="com.lnmunhoz.t3code.stable"
 PLIST_BUDDY=/usr/libexec/PlistBuddy
 
-if [[ "$(osascript -e "application id \"$BUNDLE_ID\" is running" 2>/dev/null)" == "true" ]]; then
-  echo "Quit $APP_NAME first, then run this again." >&2
+is_running() {
+  [[ "$(osascript -e "application id \"$BUNDLE_ID\" is running" 2>/dev/null)" == "true" ]]
+}
+
+if is_running && [[ $WHEN_QUIT == 0 ]]; then
+  echo "Quit $APP_NAME first, or run this with --when-quit." >&2
   exit 1
 fi
 
@@ -47,6 +56,11 @@ node scripts/build-desktop-artifact.ts --platform mac --target dir --arch arm64 
 BUILT_APP="$(find "$OUT" -maxdepth 3 -name '*.app' -type d | head -1)"
 [[ -n "$BUILT_APP" ]] || { echo "No .app found in $OUT" >&2; exit 1; }
 
+if is_running; then
+  echo "Built. Waiting for $APP_NAME to quit to install it..."
+  while is_running; do sleep 2; done
+fi
+
 rm -rf "$APP"
 mkdir -p "$(dirname "$APP")"
 ditto "$BUILT_APP" "$APP"
@@ -70,3 +84,4 @@ touch "$APP"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP"
 mdimport "$APP" 2>/dev/null || true
 echo "Installed $APP ($LABEL)"
+if [[ $WHEN_QUIT == 1 ]]; then open "$APP"; fi
