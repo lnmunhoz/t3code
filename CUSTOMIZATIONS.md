@@ -6,6 +6,31 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-01 — Synced with upstream Nightly v0.1.14-nightly.20261130.5508
+
+**What:** Rebased all 34 customizations from `v0.1.12-nightly.20261122.5071` onto `v0.1.14-nightly.20261130.5508` (2,477 upstream commits). The old branch is kept as `backup/custom-nightly-pre-20261201`. Where upstream had changed the same code:
+- Pasted image + text: upstream now handles a paste with an image and text itself, but only when the clipboard's HTML holds both. The custom `pastedTextBesideAttachments` is gone; instead `ChatComposer` also attaches the image when the paste has no HTML at all (Focus Dot), so Word's picture of its text still isn't attached.
+- Sidebar: upstream added its own subagent badge on rows. The custom badge was dropped; upstream's badge now counts foreground subagents too (`countPendingSubagents`). Tree lines, the unread pulse, "Waiting on / Working with N subagents" and the needs-you dot were re-applied onto upstream's new row markup.
+- Subagent rows above the chat: a subagent running on a linked environment goes through upstream's Details popover ("Open subagent"), which can reach that machine; it no longer gets a local row.
+- dev-runner: upstream added a lock per state directory; the custom per-checkout `dev:desktop` lock and runner-PID watch stay beside it.
+- Settled threads: upstream moved terminal cleanup to `cleanUpSettledThread`; closing unpinned browser tabs moved with it.
+- Polish (`pl.json`) is a new upstream locale. The custom strings there are still in English.
+- Also fixed the `electron-launcher` test stub (the custom server-restart code in `dev-electron.mjs` uses `existsSync`/`rmSync`) and raised `mcpToolListJsonBytes` for `t3_thread_move`.
+
+**Why:** "Can you update t3 to the latest version and sync with mine."
+
+## 2026-11-25 — List above the chat back to background work only
+
+**What:** Partly reverts "Foreground subagents show in the sidebar and above the chat" below. The list above the composer (`deriveThreadPendingBackgroundTasks`) no longer adds the live run's running subagents; it lists only background work again (subagents, commands and monitors that outlive their turn), as before that change. The sidebar part stays: the `foregroundSubagentCount` shell field, the badge on Working rows and "Working with N subagents". `deriveRunningSubagentTasks` is now private to the shared module, used only by `countLiveRunSubagents`. Key files: `apps/web/src/components/ChatView.logic.ts`, `packages/shared/src/orchestrationV2PendingBackgroundWork.ts`.
+
+**Why:** Lucas found the list above the chat duplicated the running subagent card already shown at the end of the timeline. Foreground subagents now show in the timeline, Lineage and the sidebar; the list above the chat is for background work again.
+
+## 2026-11-25 — Foreground subagents show in the sidebar and above the chat
+
+**What:** The sidebar's subagent badge and label and the subagent list above the composer only counted subagents that outlived their turn (background). Subagents Claude runs in the foreground, while the parent turn waits on its `Agent` call, never showed there, though Lineage listed them. Now both places show every running subagent. The list above the composer adds the live run's running subagent items to the background list and lists each subagent once: a roster entry and a follow-up message to the same child thread don't add a second row. The sidebar needed one new optional shell field, `foregroundSubagentCount` (subagents the live run still waits on), because Claude's native subagent child threads have no runs of their own and the shell leaves them out, so the client had nothing to count for threads that aren't open. The badge now also shows on Working rows, which read "Working with N subagents" (folder rows keep "Working" and leave the count to the badge). Shared helpers `deriveRunningSubagentTasks` and `countLiveRunSubagents` live next to `derivePendingBackgroundWork`. Key files: `packages/shared/src/orchestrationV2PendingBackgroundWork.ts`, `packages/contracts/src/orchestrationV2.ts`, `apps/server/src/orchestration-v2/ProjectionStore.ts`, `packages/client-runtime/src/state/models.ts`, `apps/web/src/components/ChatView.logic.ts`, `apps/web/src/components/Sidebar.logic.ts`, `apps/web/src/components/sidebar/SidebarThreadRow.tsx`.
+
+**Why:** Subagents sometimes didn't show in the sidebar or above the chat while Lineage showed them; it depended on whether Claude ran the subagent in the foreground or background. Lucas wants every running subagent visible in both places.
+
 ## 2026-11-25 — T3 Dev's "Open in" editor button opens files locally
 
 **What:** Before it starts the app, the T3 Dev launcher now links Stable's `~/.t3/userdata/environment-id` into `~/.t3/t3-dev/userdata/environment-id`. The desktop app reads that file to learn which environment is "this computer" (`apps/desktop/src/ipc/methods/localEnvironment.ts`). T3 Dev never runs its own server, so the file was missing. That made the client treat Stable's server, a saved backend at `127.0.0.1:3773`, as a remote machine, and `resolveRemoteOpenState` (`apps/web/src/remoteOpen.ts`) found no SSH route to it. No TypeScript changes. The proper fix would be for the client to count a saved backend at a localhost address in the desktop app as this computer; I chose this launcher-only fix instead. Reinstall with `vp run install:mac-launcher`. Key file: `scripts/install-mac-launcher.sh`.

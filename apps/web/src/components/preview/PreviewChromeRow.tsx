@@ -277,27 +277,25 @@ export function PreviewChromeRow({
           </SharedTooltipTrigger>
         ) : null}
         {onTogglePin ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant={pinned ? "secondary" : "ghost"}
-                  size="icon-xs"
-                  onClick={onTogglePin}
-                  aria-label={pinned ? gt("Unpin from project") : gt("Pin to project")}
-                  aria-pressed={pinned ? "true" : "false"}
-                  type="button"
-                />
-              }
-            >
-              <Pin className={cn(pinned && "text-primary")} />
-            </TooltipTrigger>
-            <TooltipPopup>
-              {pinned
+          <SharedTooltipTrigger
+            render={
+              <Button
+                variant={pinned ? "secondary" : "ghost"}
+                size="icon-xs"
+                onClick={onTogglePin}
+                aria-label={pinned ? gt("Unpin from project") : gt("Pin to project")}
+                aria-pressed={pinned ? "true" : "false"}
+                type="button"
+              />
+            }
+            label={
+              pinned
                 ? gt("Unpin from project")
-                : gt("Pin to project: show this tab in every chat of the project")}
-            </TooltipPopup>
-          </Tooltip>
+                : gt("Pin to project: show this tab in every chat of the project")
+            }
+          >
+            <Pin className={cn(pinned && "text-primary")} />
+          </SharedTooltipTrigger>
         ) : null}
         {onPictureInPicture ? (
           <SharedTooltipTrigger
