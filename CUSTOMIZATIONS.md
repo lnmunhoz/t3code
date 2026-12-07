@@ -6,6 +6,14 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-07 — Music bars work in the packaged app
+
+**What:** Packaged macOS builds (T3 Code Stable) now include the music meter. `stageAppleSpeech` in `scripts/build-desktop-artifact.ts` also runs `apps/desktop/scripts/build-audio-meter.mjs --output …`, and the bundle ships at `Resources/audio-meter/T3 Code Music Meter.app`, where `musicLevels.ts` already looked. With `--output`, a failed meter build fails the package instead of shipping without it. The meter builds for the host architecture only.
+
+**Why:** Music bars showed "The music meter isn't built on this machine" in T3 Code Stable. The meter was only built for dev (`dev:desktop`); packaging never built or copied it.
+
+---
+
 ## 2026-12-01 — Stable install can build while Stable is open
 
 **What:** `scripts/install-stable-app.sh --when-quit` builds the app while T3 Code Stable is still running, waits for it to quit, then installs the new build and reopens it. Without the flag it still refuses to run while Stable is open.
