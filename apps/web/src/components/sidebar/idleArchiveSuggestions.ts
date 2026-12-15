@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 
-import { resolveSidebarThreadStatus } from "../Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -54,7 +54,7 @@ export function resolveIdleArchiveCandidates(input: {
     if (thread.pinnedAt != null || thread.autoSettleDisabledAt != null) continue;
     if (effectiveSnoozed(thread, { now })) continue;
     if (!threadRuntimeCanArchive(thread.runtime)) continue;
-    const status = resolveSidebarThreadStatus(thread);
+    const status = resolveThreadListStatus(thread);
     if (status !== "ready" && status !== "failed") continue;
     const idleSinceMs = threadIdleSinceMs(thread, input.nowMs);
     if (Number.isNaN(idleSinceMs) || idleSinceMs > cutoffMs) continue;

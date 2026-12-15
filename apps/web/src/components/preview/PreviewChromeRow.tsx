@@ -283,15 +283,15 @@ export function PreviewChromeRow({
                 variant={pinned ? "secondary" : "ghost"}
                 size="icon-xs"
                 onClick={onTogglePin}
-                aria-label={pinned ? gt("Unpin from project") : gt("Pin to project")}
+                aria-label={pinned ? gt`Unpin from project` : gt`Pin to project`}
                 aria-pressed={pinned ? "true" : "false"}
                 type="button"
               />
             }
             label={
               pinned
-                ? gt("Unpin from project")
-                : gt("Pin to project: show this tab in every chat of the project")
+                ? gt`Unpin from project`
+                : gt`Pin to project: show this tab in every chat of the project`
             }
           >
             <Pin className={cn(pinned && "text-primary")} />

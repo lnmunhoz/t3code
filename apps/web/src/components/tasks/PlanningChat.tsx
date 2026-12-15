@@ -89,7 +89,7 @@ export function PlanningChatColumn({ onClose }: { onClose: () => void }) {
     >
       <RightPanelResizeHandle
         handlers={handlers}
-        label={gt("Resize planning chat")}
+        label={gt`Resize planning chat`}
         tabIndex={0}
         aria-valuenow={width}
         aria-valuemin={MIN_WIDTH}
@@ -180,7 +180,7 @@ function PlanningChatPanel({ onClose }: { onClose: () => void }) {
   return (
     <aside
       className="flex h-full min-h-0 w-full min-w-0 flex-col border-border border-s bg-background"
-      aria-label={gt("Planning chat")}
+      aria-label={gt`Planning chat`}
     >
       <div className="flex h-11 shrink-0 items-center gap-1 border-border border-b ps-3 pe-1.5">
         <h2 className="min-w-0 flex-1 truncate font-medium text-sm">
@@ -189,7 +189,7 @@ function PlanningChatPanel({ onClose }: { onClose: () => void }) {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("New planning chat")}
+          aria-label={gt`New planning chat`}
           disabled={!project || threadRef === null}
           onClick={() => choose("new")}
         >
@@ -198,7 +198,7 @@ function PlanningChatPanel({ onClose }: { onClose: () => void }) {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Open in the main window")}
+          aria-label={gt`Open in the main window`}
           disabled={threadRef === null}
           onClick={() => {
             if (threadRef) openThread(threadRef.environmentId, threadRef.threadId);
@@ -209,7 +209,7 @@ function PlanningChatPanel({ onClose }: { onClose: () => void }) {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Hide planning chat")}
+          aria-label={gt`Hide planning chat`}
           onClick={onClose}
         >
           <XIcon />
@@ -302,7 +302,7 @@ function PlanningStarter({
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Could not start the planning chat"),
+        title: gt`Could not start the planning chat`,
         ...(error instanceof Error ? { description: error.message } : {}),
       });
       return;
@@ -330,7 +330,7 @@ function PlanningStarter({
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={onKeyDown}
-        placeholder={gt("What do you want to plan?")}
+        placeholder={gt`What do you want to plan?`}
         rows={4}
         disabled={sending}
         autoFocus
@@ -338,8 +338,8 @@ function PlanningStarter({
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 text-muted-foreground text-xs">
           {modelFrom
-            ? gt("Uses the model of your last chat.")
-            : gt("Start any chat first, to pick a model.")}
+            ? gt`Uses the model of your last chat.`
+            : gt`Start any chat first, to pick a model.`}
         </p>
         <Button
           size="compact"

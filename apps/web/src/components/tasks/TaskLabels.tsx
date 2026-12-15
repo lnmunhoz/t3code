@@ -95,7 +95,7 @@ export function LabelMenu({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label={own.length > 0 ? gt("Change labels") : gt("Add a label")}
+              aria-label={own.length > 0 ? gt`Change labels` : gt`Add a label`}
             />
           }
         >
@@ -113,8 +113,8 @@ export function LabelMenu({
             if (!own.includes(needle)) save([...own, needle]);
             setQuery("");
           }}
-          placeholder={gt("Find or add a label")}
-          aria-label={gt("Find or add a label")}
+          placeholder={gt`Find or add a label`}
+          aria-label={gt`Find or add a label`}
         />
         {isNew ? (
           <MenuItem

@@ -674,8 +674,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
           stopDisabled: runIsLive || !canOperateThread || isStoppingBackgroundWork,
           stopping: isStoppingBackgroundWork,
           onStop: handleStopBackgroundWorkStable,
-          onOpenThread: (threadId, intent) =>
-            void onOpenRelatedThreadStable(threadId, environmentId, intent),
+          onOpenThread: onOpenRelatedThreadStable,
         },
         messages,
       )

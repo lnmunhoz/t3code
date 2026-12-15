@@ -42,7 +42,7 @@ function IdleHoursInput({ value }: { value: number }) {
         }
       }}
       onBlur={() => setDraft(String(value))}
-      aria-label={gt("Hours idle before suggesting archive")}
+      aria-label={gt`Hours idle before suggesting archive`}
     />
   );
 }
@@ -56,13 +56,11 @@ export function ArchiveSuggestionSettings() {
     <>
       <SettingsRow
         {...searchableSetting("idle-archive-suggestions")}
-        description={gt(
-          "A card at the top of the sidebar offers to archive threads with no messages or runs for a while. It skips pinned and snoozed threads, the open thread, and work still running or waiting on you.",
-        )}
+        description={gt`A card at the top of the sidebar offers to archive threads with no messages or runs for a while. It skips pinned and snoozed threads, the open thread, and work still running or waiting on you.`}
         resetAction={
           hours !== DEFAULT_CLIENT_SETTINGS.sidebarArchiveSuggestionHours ? (
             <SettingResetButton
-              ariaLabel={gt("Reset idle archive suggestions to default")}
+              ariaLabel={gt`Reset idle archive suggestions to default`}
               onClick={() =>
                 void updateClientSettings({
                   sidebarArchiveSuggestionHours:
@@ -80,17 +78,14 @@ export function ArchiveSuggestionSettings() {
                 sidebarArchiveSuggestionHours: checked ? DEFAULT_HOURS : null,
               })
             }
-            aria-label={gt("Suggest archiving idle threads")}
+            aria-label={gt`Suggest archiving idle threads`}
           />
         }
       />
       {hours !== null ? (
         <SettingsRow
           title={searchableSetting("idle-archive-hours").title}
-          description={gt("From {min} to {max} hours (30 days).", {
-            min: MIN_SIDEBAR_ARCHIVE_SUGGESTION_HOURS,
-            max: MAX_SIDEBAR_ARCHIVE_SUGGESTION_HOURS,
-          })}
+          description={gt`From ${{ min: MIN_SIDEBAR_ARCHIVE_SUGGESTION_HOURS }} to ${{ max: MAX_SIDEBAR_ARCHIVE_SUGGESTION_HOURS }} hours (30 days).`}
           control={<IdleHoursInput value={hours} />}
         />
       ) : null}

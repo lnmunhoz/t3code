@@ -832,7 +832,37 @@ export function resolveSidebarThreadStatus(
           woke: isWoke,
           unread: isUnread,
         });
-  return { status, topStatus, isWoke, isUnread };
+  // Fork: name the subagents a working or waiting thread is busy with.
+  const subagentCount = thread.runningSubagentCount ?? 0;
+  const waitingOnSubagents = status === "waiting" && subagentCount > 0;
+  const subagentLabel =
+    subagentCount === 0
+      ? null
+      : status === "working" && thread.goal?.status !== "active"
+        ? gt`${plural(
+            { count: subagentCount },
+            {
+              "=1": "Working with a subagent",
+              other: part`Working with ${{ count: subagentCount }} subagents`,
+            },
+          )}`
+        : waitingOnSubagents
+          ? gt`${plural(
+              { count: subagentCount },
+              {
+                "=1": "Waiting on a subagent",
+                other: part`Waiting on ${{ count: subagentCount }} subagents`,
+              },
+            )}`
+          : null;
+  return {
+    status,
+    topStatus: topStatus && subagentLabel ? { ...topStatus, label: subagentLabel } : topStatus,
+    isWoke,
+    isUnread,
+    subagentCount,
+    waitingOnSubagents,
+  };
 }
 
 export function ThreadTopStatusLabel(props: {
@@ -869,6 +899,8 @@ type SidebarThreadRowProps = {
   // "folder-multiline" adds the card's top and bottom line items under it.
   // "outline" is a row under a thread group.
   variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
+  /** Fork: folder rows draw a tree guide from the folder's icon; the last one ends it. */
+  treeBranch?: "middle" | "last" | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
@@ -1109,12 +1141,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     ? resolveThreadCurrentPullRequestLink(thread.pullRequests)
     : null;
 
-  const { isUnread, status, isWoke, topStatus } = resolveSidebarThreadStatus(
-    thread,
-    lastVisitedAt,
-    props.wokeAt,
-    gt,
-  );
+  const { isUnread, status, isWoke, topStatus, subagentCount, waitingOnSubagents } =
+    resolveSidebarThreadStatus(thread, lastVisitedAt, props.wokeAt, gt);
   const shouldRecede = shouldRecedeThreadListRow({
     status,
     isUnread,
@@ -1124,6 +1152,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   });
   const isWokeStatus = topStatus?.icon === "woke";
   const needsYou = !props.isActive && isSidebarAttentionStatus(status);
+  // A settled thread was put away on purpose, so it stays quiet.
+  const showsUnreadCue =
+    topStatus?.icon === "done" && !props.isActive && variantAction !== "unsettle";
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
     effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
@@ -1312,6 +1343,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     isFileDragOver && !props.isActive && !isSelected && "bg-sidebar-row-hover",
     props.sortable?.isDragging &&
       "bg-sidebar bg-linear-to-b from-sidebar-row-active to-sidebar-row-active text-sidebar-foreground opacity-100 shadow-lg",
+    // Remounts and each new unseen completion replay it; it runs a few times, then stops.
+    showsUnreadCue && "sidebar-unread-pulse",
   );
   const sortable = props.sortable;
   const sortableRootProps = sortable
@@ -1870,6 +1903,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         className={cn(
           "list-none",
           !outline && skipOffscreenClassName,
+          inFolder &&
+            props.treeBranch !== undefined &&
+            !sortable?.isDragging &&
+            cn("sidebar-tree-branch", props.treeBranch === "last" && "sidebar-tree-last"),
           sortable?.isDragging && "relative z-20",
           props.followsGroupDrag && "z-20 bg-sidebar",
           // A dragged row sits at the depth the drop gives it.
@@ -1945,12 +1982,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
-            {needsYou ? (
+            {needsYou || (inFolder && showsUnreadCue) ? (
               <span
                 aria-hidden
-                data-testid="sidebar-row-needs-you"
+                data-testid={needsYou ? "sidebar-row-needs-you" : "sidebar-row-unread"}
                 className={cn(
-                  "pointer-events-none absolute rounded-full bg-warning motion-safe:animate-status-pulse",
+                  // Above the folder's tree guide, so the dot sits on its elbow.
+                  "pointer-events-none absolute z-1 rounded-full",
+                  needsYou ? "bg-warning motion-safe:animate-status-pulse" : "bg-success",
                   inFolder ? "left-3.5 size-2" : "left-0.5 size-1.5",
                   multiline ? "top-3.5" : "top-1/2 -translate-y-1/2",
                 )}
@@ -2037,7 +2076,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       )}
                     >
                       <TopStatusIcon icon={topStatus.icon} className="size-3" />
-                      {outline ? null : topStatus.label}
+                      {/* Folder rows are narrow; the meta line's badge carries the count. */}
+                      {outline
+                        ? null
+                        : waitingOnSubagents
+                          ? gt`Subagents`
+                          : status === "working" && subagentCount > 0
+                            ? gt({ context: "thread status" })`Working`
+                            : topStatus.label}
                     </span>
                   ) : outline ? null : (
                     <span className="text-xs">

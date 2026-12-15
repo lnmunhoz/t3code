@@ -82,6 +82,7 @@ export const THREAD_SHELL_WIRE_POLICY = {
   latestRunStopRequested: { default: false },
   latestRunBackgroundWake: { default: false },
   latestRunQuiet: { default: false },
+  latestRunFromNotification: { default: false },
   activeRunId: "null",
   activityRunStartedAt: "null",
   activityRunStatus: "null",
@@ -124,6 +125,7 @@ export const THREAD_SHELL_WIRE_POLICY = {
   opens: "null",
   titleRegeneration: "null",
   lastTitleRegeneration: "null",
+  replyCheck: "null",
   deletedAt: "null",
 } as const satisfies ShellWirePolicy<ThreadShellEncoded, ThreadShellDerivedKey>;
 

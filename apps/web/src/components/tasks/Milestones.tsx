@@ -1,4 +1,4 @@
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part, plural } from "gt-react";
 import {
   ChevronRightIcon,
   CircleCheckIcon,
@@ -92,7 +92,7 @@ function MilestoneBar({
   return (
     <div
       role="meter"
-      aria-label={gt("Done", { $context: "share of tasks finished" })}
+      aria-label={gt({ context: "share of tasks finished" })`Done`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={progress.pct}
@@ -115,11 +115,7 @@ function MilestoneBar({
 function progressWords(progress: MilestoneProgress, resolve: MessageResolver): string {
   if (progress.total === 0) return resolve(msg("No tasks yet"));
   return resolve(
-    msg("{done} of {total} done · {pct}%", {
-      done: progress.done,
-      total: progress.total,
-      pct: progress.pct,
-    }),
+    msg`${{ done: progress.done }} of ${{ total: progress.total }} done · ${{ pct: progress.pct }}%`,
   );
 }
 
@@ -160,7 +156,7 @@ function MilestoneMenu({
     <>
       <Menu>
         <MenuTrigger
-          render={<Button size="icon-xs" variant="ghost" aria-label={gt("Milestone options")} />}
+          render={<Button size="icon-xs" variant="ghost" aria-label={gt`Milestone options`} />}
         >
           <EllipsisIcon />
         </MenuTrigger>
@@ -196,7 +192,7 @@ function MilestoneMenu({
               )
             }
           >
-            {milestone.state === "open" ? gt("Close milestone") : gt("Reopen milestone")}
+            {milestone.state === "open" ? gt`Close milestone` : gt`Reopen milestone`}
           </MenuItem>
           <MenuSeparator />
           <MenuItem
@@ -297,7 +293,7 @@ export function MilestoneGroupHeader({
         <span className="shrink-0 text-muted-foreground tabular-nums">
           {progress.total > 0
             ? `${progress.done}/${progress.total}`
-            : gt("empty", { $context: "milestone with no tasks" })}
+            : gt({ context: "milestone with no tasks" })`empty`}
         </span>
         <DueWords due={milestone.due} className="shrink-0 text-muted-foreground" />
         <span className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-data-popup-open:opacity-100">
@@ -376,7 +372,7 @@ function MilestoneForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{initial ? gt("Edit milestone") : gt("New milestone")}</DialogTitle>
+        <DialogTitle>{initial ? gt`Edit milestone` : gt`New milestone`}</DialogTitle>
         <DialogDescription>
           <T>A goal for this project. Its progress counts itself from the tasks you put in it.</T>
         </DialogDescription>
@@ -411,7 +407,7 @@ function MilestoneForm({
             </Label>
             <Input
               id={`${formId}-goal`}
-              placeholder={gt("Phrase pages live and indexed")}
+              placeholder={gt`Phrase pages live and indexed`}
               value={goal}
               onChange={(event) => setGoal(event.target.value)}
             />
@@ -434,7 +430,7 @@ function MilestoneForm({
           <T>Cancel</T>
         </Button>
         <Button type="submit" form={formId} disabled={!name.trim()}>
-          {initial ? gt("Save") : gt("Add milestone")}
+          {initial ? gt`Save` : gt`Add milestone`}
         </Button>
       </DialogFooter>
     </>
@@ -520,15 +516,11 @@ export function MilestoneFilterMenu({
   );
   const label =
     selected.size === 0
-      ? gt("All milestones")
+      ? gt`All milestones`
       : selected.size === 1
-        ? ([...selected].map((id) =>
-            id === NO_MILESTONE ? gt("No milestone") : names.get(id),
-          )[0] ??
-          gt("{count, plural, one {{count} milestone} other {{count} milestones}}", { count: 1 }))
-        : gt("{count, plural, one {{count} milestone} other {{count} milestones}}", {
-            count: selected.size,
-          });
+        ? ([...selected].map((id) => (id === NO_MILESTONE ? gt`No milestone` : names.get(id)))[0] ??
+          gt`${plural({ count: 1 }, { one: part`${{ count: 1 }} milestone`, other: part`${{ count: 1 }} milestones` })}`)
+        : gt`${plural({ count: selected.size }, { one: part`${{ count: selected.size }} milestone`, other: part`${{ count: selected.size }} milestones` })}`;
   const toggle = (id: string, on: boolean) => {
     const next = new Set(selected);
     if (on) next.add(id);
@@ -542,7 +534,7 @@ export function MilestoneFilterMenu({
           <Button
             size="compact"
             variant={selected.size > 0 ? "secondary" : "ghost"}
-            aria-label={gt("Filter by milestone")}
+            aria-label={gt`Filter by milestone`}
           />
         }
       >
@@ -614,9 +606,9 @@ export function MilestonesView({
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 text-muted-foreground text-xs">
           {withMilestones.length === 0
-            ? gt("No milestones yet. Start one for a project to group its tasks toward a goal.")
+            ? gt`No milestones yet. Start one for a project to group its tasks toward a goal.`
             : shown.length === 0
-              ? gt("No milestones in the projects you picked.")
+              ? gt`No milestones in the projects you picked.`
               : null}
         </p>
         {withMilestones.length > 0 ? projectFilter : null}
@@ -683,7 +675,7 @@ function ProjectMilestones({
         <p className="ps-6 text-muted-foreground text-xs">
           <T>No open milestones.</T>
           {unplaced > 0
-            ? ` ${gt("{count, plural, one {{count} open task.} other {{count} open tasks.}}", { count: unplaced })}`
+            ? ` ${gt`${plural({ count: unplaced }, { one: part`${{ count: unplaced }} open task.`, other: part`${{ count: unplaced }} open tasks.` })}`}`
             : ""}
         </p>
       ) : (
@@ -699,10 +691,7 @@ function ProjectMilestones({
             />
           ))}
           <p className="ps-1 text-muted-foreground text-xs">
-            {gt(
-              "{count, plural, one {No milestone: {count} open task} other {No milestone: {count} open tasks}}",
-              { count: unplaced },
-            )}
+            {gt`${plural({ count: unplaced }, { one: part`No milestone: ${{ count: unplaced }} open task`, other: part`No milestone: ${{ count: unplaced }} open tasks` })}`}
           </p>
         </div>
       )}
@@ -768,7 +757,7 @@ function MilestoneRow({
         <button
           type="button"
           className="mt-0.5 text-muted-foreground"
-          aria-label={expanded ? gt("Hide its tasks") : gt("Show its tasks")}
+          aria-label={expanded ? gt`Hide its tasks` : gt`Show its tasks`}
           onClick={() => setExpanded((value) => !value)}
         >
           <ChevronRightIcon
@@ -800,23 +789,20 @@ function MilestoneRow({
         {columns.progress.length > 0 ? (
           <span className="text-info-foreground">
             {progress.working > 0
-              ? gt("{count} in progress ({working} working)", {
-                  count: columns.progress.length,
-                  working: progress.working,
-                })
-              : gt("{count} in progress", { count: columns.progress.length })}
+              ? gt`${{ count: columns.progress.length }} in progress (${{ working: progress.working }} working)`
+              : gt`${{ count: columns.progress.length }} in progress`}
           </span>
         ) : null}
         {columns.review.length > 0 ? (
-          <span>{gt("{count} in review", { count: columns.review.length })}</span>
+          <span>{gt`${{ count: columns.review.length }} in review`}</span>
         ) : null}
         {columns.waiting.length > 0 ? (
           <span className="text-warning-foreground">
-            {gt("{count} waiting on you", { count: columns.waiting.length })}
+            {gt`${{ count: columns.waiting.length }} waiting on you`}
           </span>
         ) : null}
         {columns.todo.length > 0 ? (
-          <span>{gt("{count} to do", { count: columns.todo.length })}</span>
+          <span>{gt`${{ count: columns.todo.length }} to do`}</span>
         ) : null}
       </div>
       {readyToClose(milestone, progress) ? (

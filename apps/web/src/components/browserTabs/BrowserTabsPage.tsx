@@ -52,7 +52,7 @@ export function BrowserTabsPage() {
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-background">
         <WorkspacePageHeader electron={isElectron} className="bg-background">
-          <WorkspaceBreadcrumb ariaLabel={gt("Browser tabs breadcrumb")}>
+          <WorkspaceBreadcrumb ariaLabel={gt`Browser tabs breadcrumb`}>
             <WorkspaceBreadcrumbItem current>
               <h1 className="truncate">
                 <T>Browser tabs</T>
@@ -120,7 +120,7 @@ function EnvironmentTabs({ environmentId }: { environmentId: EnvironmentId }) {
         </h2>
         {AsyncResult.isSuccess(result) ? (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {gt("{open} open · {agents} by agents", { open: tabs.length, agents: agentCount })}
+            {gt`${{ open: tabs.length }} open · ${{ agents: agentCount }} by agents`}
           </span>
         ) : null}
         <Button
@@ -143,7 +143,7 @@ function EnvironmentTabs({ environmentId }: { environmentId: EnvironmentId }) {
         </p>
       ) : tabs.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {AsyncResult.isInitial(result) ? gt("Loading…") : gt("No browser tabs are open.")}
+          {AsyncResult.isInitial(result) ? gt`Loading…` : gt`No browser tabs are open.`}
         </p>
       ) : (
         [...byThread].map(([threadId, threadTabs]) => (
@@ -184,7 +184,7 @@ function ThreadTabs(props: {
             })
           }
         >
-          {thread?.title ?? gt("Deleted or unknown thread")}
+          {thread?.title ?? gt`Deleted or unknown thread`}
         </button>
         {thread?.settledOverride === "settled" ? (
           <span className="shrink-0 text-xs text-muted-foreground">
@@ -197,15 +197,13 @@ function ThreadTabs(props: {
           className="ms-auto"
           onClick={() => void Promise.all(props.tabs.map((tab) => props.onClose(tab)))}
         >
-          {props.tabs.length === 1
-            ? gt("Close tab")
-            : gt("Close {count} tabs", { count: props.tabs.length })}
+          {props.tabs.length === 1 ? gt`Close tab` : gt`Close ${{ count: props.tabs.length }} tabs`}
         </Button>
       </div>
       <ul className="flex flex-col divide-y rounded-lg border">
         {props.tabs.map((tab) => {
           const label = tabLabel(tab);
-          const title = label?.title ?? gt("New tab");
+          const title = label?.title ?? gt`New tab`;
           const url = label?.url ?? "";
           return (
             <li key={tab.tabId} className="flex items-center gap-3 px-3 py-2">
@@ -218,12 +216,12 @@ function ThreadTabs(props: {
                 {tab.automationOwner === undefined ? (
                   <>
                     <UserIcon className="size-3.5" />
-                    {gt("You", { $context: "who opened a browser tab" })}
+                    {gt({ context: "who opened a browser tab" })`You`}
                   </>
                 ) : (
                   <>
                     <BotIcon className="size-3.5" />
-                    {gt("Agent", { $context: "who opened a browser tab" })}
+                    {gt({ context: "who opened a browser tab" })`Agent`}
                   </>
                 )}
                 <span aria-hidden>·</span>
@@ -232,7 +230,7 @@ function ThreadTabs(props: {
               <Button
                 size="icon-xs"
                 variant="ghost"
-                aria-label={gt("Close tab")}
+                aria-label={gt`Close tab`}
                 onClick={() => void props.onClose(tab)}
               >
                 <XIcon />

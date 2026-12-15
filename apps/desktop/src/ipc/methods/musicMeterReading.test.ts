@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-vi.mock("electron", () => ({ webContents: { fromId: () => undefined } }));
-
-const { parseMeterReading } = await import("./musicLevels.ts");
+import { parseMeterReading } from "./musicMeterReading.ts";
 
 describe("parseMeterReading", () => {
   const spectrum = Array.from({ length: 40 }, (_, band) => band / 40);

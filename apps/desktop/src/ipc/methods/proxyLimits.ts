@@ -1,6 +1,6 @@
-// @effect-diagnostics globalDate:off -- The proxy's times arrive as unix seconds and go out as ISO text.
-// @effect-diagnostics globalFetch:off -- One read-only GET to the proxy on localhost.
-// @effect-diagnostics nodeBuiltinImport:off -- Reads the proxy app's own settings file for its port and management key.
+// oxlint-disable effecttsgo/global-date -- The proxy's times arrive as unix seconds and go out as ISO text.
+// oxlint-disable effecttsgo/global-fetch -- One read-only GET to the proxy on localhost.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the proxy app's own settings file for its port and management key.
 
 import * as NodeFS from "node:fs";
 

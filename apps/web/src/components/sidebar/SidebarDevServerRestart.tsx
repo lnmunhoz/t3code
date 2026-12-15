@@ -2,16 +2,17 @@ import { msg, useMessages } from "gt-react";
 import { RotateCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { m } from "../../i18n/messages";
 import { readLocalApi } from "../../localApi";
 import { SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 const LABEL = msg("Restart to load server changes");
 
-async function restart() {
+async function restart(messages: ReturnType<typeof useMessages>) {
   const confirmed = await readLocalApi()?.dialogs.confirm(
-    m(msg("Restart T3 Code to load the new server build? Agents that are working will stop.")),
+    messages(
+      msg("Restart T3 Code to load the new server build? Agents that are working will stop."),
+    ),
   );
   if (confirmed) await window.desktopBridge?.restartForDevServerBuild?.();
 }
@@ -42,7 +43,7 @@ export function SidebarDevServerRestart() {
           render={
             <SidebarMenuButton
               aria-label={messages(LABEL)}
-              onClick={() => void restart()}
+              onClick={() => void restart(messages)}
               size="icon"
             >
               <RotateCwIcon />

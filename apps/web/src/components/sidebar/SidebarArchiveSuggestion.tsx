@@ -7,7 +7,7 @@ import {
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
-import { Plural, T, useGT, Var } from "gt-react";
+import { Plural, T, useGT, Var, part, plural } from "gt-react";
 import { ArchiveIcon, CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -154,11 +154,8 @@ export function SidebarArchiveSuggestion(props: {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt(
-            "{count, plural, one {Failed to archive {count} thread} other {Failed to archive {count} threads}}",
-            { count: failedKeys.size },
-          ),
-          description: firstError instanceof Error ? firstError.message : gt("An error occurred."),
+          title: gt`${plural({ count: failedKeys.size }, { one: part`Failed to archive ${{ count: failedKeys.size }} thread`, other: part`Failed to archive ${{ count: failedKeys.size }} threads` })}`,
+          description: firstError instanceof Error ? firstError.message : gt`An error occurred.`,
         }),
       );
     }
@@ -171,10 +168,7 @@ export function SidebarArchiveSuggestion(props: {
     <li className="list-none py-0.5" data-testid="sidebar-archive-suggestion">
       <div
         role="group"
-        aria-label={gt(
-          "{count, plural, one {Archive suggestion: {count} thread idle for {idleLabel}} other {Archive suggestion: {count} threads idle for {idleLabel}}}",
-          { count, idleLabel },
-        )}
+        aria-label={gt`${plural({ count }, { one: part`Archive suggestion: ${{ count }} thread idle for ${{ idleLabel }}`, other: part`Archive suggestion: ${{ count }} threads idle for ${{ idleLabel }}` })}`}
         className="group/archive-suggestion rounded-md bg-muted/40 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset) text-sidebar-foreground"
       >
         <div className="flex h-5 min-w-0 items-center gap-1.5">
@@ -189,7 +183,7 @@ export function SidebarArchiveSuggestion(props: {
               render={
                 <button
                   type="button"
-                  aria-label={gt("Keep these threads")}
+                  aria-label={gt`Keep these threads`}
                   onClick={() => keep(candidates.map((candidate) => candidate.key))}
                   className={`${hoverRevealClassName} group-hover/archive-suggestion:pointer-events-auto group-hover/archive-suggestion:opacity-100`}
                 >
@@ -211,19 +205,14 @@ export function SidebarArchiveSuggestion(props: {
                   Archive <Var>{count}</Var> idle thread?
                 </>
               }
-              other={
-                <>
-                  Archive <Var>{count}</Var> idle threads?
-                </>
-              }
-            />
+            >
+              Archive <Var>{count}</Var> idle threads?
+            </Plural>
           </T>
         </div>
         <div className="mt-1.5 flex items-center gap-1.5">
           <Button size="xs" variant="secondary" onClick={() => void archive(candidates)}>
-            {count === 1
-              ? gt("Archive", { $context: "verb, archive one thread" })
-              : gt("Archive all")}
+            {count === 1 ? gt({ context: "verb, archive one thread" })`Archive` : gt`Archive all`}
           </Button>
           <Button
             size="xs"
@@ -262,7 +251,7 @@ export function SidebarArchiveSuggestion(props: {
                       render={
                         <button
                           type="button"
-                          aria-label={gt("Keep {title}", { title: thread.title })}
+                          aria-label={gt`Keep ${{ title: thread.title }}`}
                           onClick={() => keep([candidate.key])}
                           className={`${hoverRevealClassName} h-7 group-hover/archive-candidate:pointer-events-auto group-hover/archive-candidate:opacity-100`}
                         >

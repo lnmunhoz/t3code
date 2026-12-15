@@ -137,7 +137,7 @@ function LabsSettings() {
         <AgentFeedbackRow />
         <MusicBarsRow />
       </SettingsSection>
-      <SettingsSection id="archiving" title={gt("Archiving")}>
+      <SettingsSection id="archiving" title={gt`Archiving`}>
         <ArchiveSuggestionSettings />
         <ArchiveComboSoundSettings />
       </SettingsSection>
@@ -226,14 +226,12 @@ function MusicBarsRow() {
   return (
     <SettingsRow
       {...searchableSetting("music-bars")}
-      description={gt(
-        "While Spotify or Apple Music plays, show live bars along the left edge of the window. Desktop app on macOS; the first time, macOS asks to allow System Audio Recording.",
-      )}
+      description={gt`While Spotify or Apple Music plays, show live bars along the left edge of the window. Desktop app on macOS; the first time, macOS asks to allow System Audio Recording.`}
       control={
         <Switch
           checked={settings.musicBarsEnabled}
           onCheckedChange={(checked) => updateSettings({ musicBarsEnabled: Boolean(checked) })}
-          aria-label={gt("Music bars")}
+          aria-label={gt`Music bars`}
         />
       }
     >

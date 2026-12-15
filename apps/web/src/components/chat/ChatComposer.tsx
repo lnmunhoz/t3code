@@ -3806,7 +3806,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       paste.context?.records.some((record) => record.kind === "image" || record.kind === "file"),
     );
     const canAttachFiles = !pastedContextHasFiles && activeThreadId !== null && files.length > 0;
-    const html = canAttachFiles && plainText.length > 0 ? event.clipboardData.getData("text/html") : "";
+    const html =
+      canAttachFiles && plainText.length > 0 ? event.clipboardData.getData("text/html") : "";
     const htmlImageContent = clipboardHtmlImageContent(html);
     if (
       folders.length > 0 ||

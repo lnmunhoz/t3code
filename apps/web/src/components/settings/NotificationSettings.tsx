@@ -128,14 +128,10 @@ export function NotificationSpeechSettings() {
       {...searchableSetting("spoken-notifications")}
       description={
         !supported
-          ? gt("Text to speech is not available in this browser.")
+          ? gt`Text to speech is not available in this browser.`
           : soundOn
-            ? gt(
-                "Say the thread title aloud, such as \u201cFix login bug complete\u201d or \u201cFix login bug needs approval\u201d.",
-              )
-            : gt(
-                "Say the thread title aloud. Choose a thread notification mode with sound to hear it.",
-              )
+            ? gt`Say the thread title aloud, such as “Fix login bug complete” or “Fix login bug needs approval”.`
+            : gt`Say the thread title aloud. Choose a thread notification mode with sound to hear it.`
       }
       control={
         <Select
@@ -147,11 +143,7 @@ export function NotificationSpeechSettings() {
             if (value !== "off") previewSpeech({ notificationSpeechMode: value });
           }}
         >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-56"
-            aria-label={gt("Spoken notifications")}
-          >
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Spoken notifications`}>
             <SelectValue>{SPEECH_MODE_LABELS[speechMode]}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -181,10 +173,7 @@ export function NotificationSpeechVoiceSettings() {
     <>
       <SettingsRow
         {...searchableSetting("spoken-notification-engine")}
-        description={gt(
-          "System voices are built into this device. Kokoro is a neural voice that runs locally; it downloads once ({size}) and stays offline afterwards.",
-          { size: m(KOKORO_DOWNLOAD_LABEL) },
-        )}
+        description={gt`System voices are built into this device. Kokoro is a neural voice that runs locally; it downloads once (${{ size: m(KOKORO_DOWNLOAD_LABEL) }}) and stays offline afterwards.`}
         control={
           <Select
             value={engine}
@@ -200,7 +189,7 @@ export function NotificationSpeechVoiceSettings() {
               }
             }}
           >
-            <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt("Voice engine")}>
+            <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Voice engine`}>
               <SelectValue>{SPEECH_ENGINE_LABELS[engine]}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -258,9 +247,7 @@ function SystemVoiceRow() {
   return (
     <SettingsRow
       {...searchableSetting("spoken-notification-voice")}
-      description={gt(
-        "Voices installed on this device. Add more in System Settings › Accessibility › Spoken Content › System voice › Manage Voices.",
-      )}
+      description={gt`Voices installed on this device. Add more in System Settings › Accessibility › Spoken Content › System voice › Manage Voices.`}
       control={
         <Select
           value={voiceURI || DEFAULT_VOICE}
@@ -271,9 +258,9 @@ function SystemVoiceRow() {
             previewSpeech({ notificationSpeechVoice: next });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt("Notification voice")}>
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Notification voice`}>
             <SelectValue>
-              {selected ? selected.name : gt("Default", { $context: "default system voice" })}
+              {selected ? selected.name : gt({ context: "default system voice" })`Default`}
             </SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -302,21 +289,15 @@ function KokoroModelRow() {
   const description =
     state.status === "loading"
       ? state.progress === null
-        ? gt("Loading the Kokoro model…")
-        : gt("Downloading the Kokoro model… {percent}%", {
-            percent: Math.round(state.progress * 100),
-          })
+        ? gt`Loading the Kokoro model…`
+        : gt`Downloading the Kokoro model… ${{ percent: Math.round(state.progress * 100) }}%`
       : state.status === "error"
-        ? gt("Kokoro failed to load: {error}. Alerts use the system voice until it works.", {
-            error: state.message,
-          })
+        ? gt`Kokoro failed to load: ${{ error: state.message }}. Alerts use the system voice until it works.`
         : downloaded
           ? state.status === "ready"
-            ? gt("Downloaded and loaded. It unloads after 10 idle minutes to free memory.")
-            : gt("Downloaded. It loads on the next alert.")
-          : gt("Not downloaded yet ({size}). Alerts use the system voice until it is.", {
-              size: m(KOKORO_DOWNLOAD_LABEL),
-            });
+            ? gt`Downloaded and loaded. It unloads after 10 idle minutes to free memory.`
+            : gt`Downloaded. It loads on the next alert.`
+          : gt`Not downloaded yet (${{ size: m(KOKORO_DOWNLOAD_LABEL) }}). Alerts use the system voice until it is.`;
 
   return (
     <SettingsRow
@@ -345,8 +326,8 @@ function KokoroModelRow() {
             }}
           >
             {state.status === "error"
-              ? gt("Retry download")
-              : gt("Download", { $context: "verb, downloads the voice model" })}
+              ? gt`Retry download`
+              : gt({ context: "verb, downloads the voice model" })`Download`}
           </Button>
         )
       }
@@ -365,7 +346,7 @@ function KokoroVoiceRow() {
   return (
     <SettingsRow
       {...searchableSetting("spoken-notification-kokoro-voice")}
-      description={gt("The Kokoro voice used for spoken alerts.")}
+      description={gt`The Kokoro voice used for spoken alerts.`}
       control={
         <Select
           value={voice}
@@ -378,7 +359,7 @@ function KokoroVoiceRow() {
             });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt("Kokoro voice")}>
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Kokoro voice`}>
             <SelectValue>{selected ? m(selected.label) : voice}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -403,7 +384,7 @@ function SpeechRateRow() {
   return (
     <SettingsRow
       {...searchableSetting("spoken-notification-rate")}
-      description={gt("How fast alerts are spoken.")}
+      description={gt`How fast alerts are spoken.`}
       control={
         <Select
           value={String(rate)}
@@ -414,7 +395,7 @@ function SpeechRateRow() {
             previewSpeech({ notificationSpeechRate: next });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt("Speech rate")}>
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Speech rate`}>
             <SelectValue>{`${rate}×`}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>

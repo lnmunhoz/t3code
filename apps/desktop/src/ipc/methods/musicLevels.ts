@@ -1,5 +1,5 @@
-// @effect-diagnostics globalTimers:off -- Meter restarts are scheduled from child-process callbacks outside any Effect fiber.
-// @effect-diagnostics nodeBuiltinImport:off -- This desktop-only helper owns a Node child process for the native audio meter.
+// oxlint-disable effecttsgo/global-timers -- Meter restarts are scheduled from child-process callbacks outside any Effect fiber.
+// oxlint-disable effecttsgo/node-builtin-import -- This desktop-only helper owns a Node child process for the native audio meter.
 
 import * as NodeChildProcess from "node:child_process";
 
@@ -15,23 +15,7 @@ import {
   MUSIC_LEVELS_SUBSCRIBE_CHANNEL,
   MUSIC_METER_REQUEST_ACCESS_CHANNEL,
 } from "../channels.ts";
-
-const MUSIC_SPECTRUM_BANDS = 40;
-
-/** One stdout line of native/audio-meter: 40 band levels from 0 to 1. */
-export function parseMeterReading(line: string): ReadonlyArray<number> | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(line);
-  } catch {
-    return null;
-  }
-  return Array.isArray(value) &&
-    value.length === MUSIC_SPECTRUM_BANDS &&
-    value.every((band) => typeof band === "number" && band >= 0 && band <= 1)
-    ? value
-    : null;
-}
+import { parseMeterReading } from "./musicMeterReading.ts";
 
 // Exit 0: the players changed, re-tap now. Exit 2: no player runs. Anything else is usually a
 // missing System Audio Recording grant, so it waits longer before trying again.

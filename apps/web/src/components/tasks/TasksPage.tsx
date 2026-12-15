@@ -1,6 +1,6 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part, plural } from "gt-react";
 import {
   ArrowDownUpIcon,
   ChevronRightIcon,
@@ -263,7 +263,7 @@ export function TasksPage() {
             // The Tasks window has no sidebar, so its title clears the macOS window buttons itself.
             className={cn("relative bg-background", isTasksPopout && isMacPopout && "pl-20")}
           >
-            <WorkspaceBreadcrumb ariaLabel={gt("Tasks breadcrumb")}>
+            <WorkspaceBreadcrumb ariaLabel={gt`Tasks breadcrumb`}>
               <WorkspaceBreadcrumbItem current>
                 <h1 className="truncate">
                   <T>Tasks</T>
@@ -271,7 +271,7 @@ export function TasksPage() {
               </WorkspaceBreadcrumbItem>
             </WorkspaceBreadcrumb>
             <ToggleGroup
-              aria-label={gt("Tasks view")}
+              aria-label={gt`Tasks view`}
               variant="segmented"
               className="[-webkit-app-region:no-drag]"
               value={[view]}
@@ -320,7 +320,7 @@ export function TasksPage() {
                       onCheckedChange={(checked) =>
                         void persistClientSettingsPatch({ taskWatcherEnabled: Boolean(checked) })
                       }
-                      aria-label={gt("Watch my chats")}
+                      aria-label={gt`Watch my chats`}
                     />
                     <T>Watch my chats</T>
                   </label>
@@ -333,9 +333,7 @@ export function TasksPage() {
                     <Button
                       size="icon-sm"
                       variant={planningOpen ? "secondary" : "ghost"}
-                      aria-label={
-                        planningOpen ? gt("Hide planning chat") : gt("Show planning chat")
-                      }
+                      aria-label={planningOpen ? gt`Hide planning chat` : gt`Show planning chat`}
                       aria-pressed={planningOpen}
                       onClick={() => setPlanningOpen(!planningOpen)}
                     />
@@ -356,7 +354,7 @@ export function TasksPage() {
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label={gt("Open Tasks in its own window")}
+                        aria-label={gt`Open Tasks in its own window`}
                         onClick={popOutTasks}
                       />
                     }
@@ -371,7 +369,7 @@ export function TasksPage() {
               <Menu>
                 <MenuTrigger
                   render={
-                    <Button size="icon-sm" variant="ghost" aria-label={gt("More task options")} />
+                    <Button size="icon-sm" variant="ghost" aria-label={gt`More task options`} />
                   }
                 >
                   <EllipsisIcon />
@@ -379,7 +377,7 @@ export function TasksPage() {
                 <MenuPopup align="end">
                   <MenuItem onClick={() => setShowDone((value) => !value)}>
                     <EyeIcon />
-                    {showDone ? gt("Hide older done items") : gt("Show all done items")}
+                    {showDone ? gt`Hide older done items` : gt`Show all done items`}
                   </MenuItem>
                   <MenuItem onClick={copyAgentPrompt} disabled={!filePath}>
                     <ClipboardCopyIcon />
@@ -434,7 +432,7 @@ export function TasksPage() {
                     <div className="flex flex-col gap-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <ToggleGroup
-                          aria-label={gt("Show", { $context: "filter tasks by state" })}
+                          aria-label={gt({ context: "filter tasks by state" })`Show`}
                           variant="segmented"
                           value={[show]}
                           onValueChange={(next) => {
@@ -470,7 +468,7 @@ export function TasksPage() {
                         {/* The board orders each column itself. */}
                         {isBoard ? null : <SortMenu sort={sort} onChange={setSort} />}
                         <ToggleGroup
-                          aria-label={gt("Layout")}
+                          aria-label={gt`Layout`}
                           variant="segmented"
                           value={[layout]}
                           onValueChange={(next) => {
@@ -480,14 +478,14 @@ export function TasksPage() {
                         >
                           <Toggle
                             value="list"
-                            aria-label={gt("List", { $context: "view showing tasks as a list" })}
+                            aria-label={gt({ context: "view showing tasks as a list" })`List`}
                           >
                             <ListTreeIcon />
                             <T context="view showing tasks as a list">List</T>
                           </Toggle>
                           <Toggle
                             value="board"
-                            aria-label={gt("Board", { $context: "kanban board layout" })}
+                            aria-label={gt({ context: "kanban board layout" })`Board`}
                           >
                             <SquareKanbanIcon />
                             <T context="kanban board layout">Board</T>
@@ -499,13 +497,8 @@ export function TasksPage() {
                         count={
                           filtered
                             ? show === "all"
-                              ? gt(
-                                  "{count, plural, one {{count} task changed} other {{count} tasks changed}}",
-                                  { count: filtered.matches },
-                                )
-                              : gt("{count, plural, one {{count} task} other {{count} tasks}}", {
-                                  count: filtered.matches,
-                                })
+                              ? gt`${plural({ count: filtered.matches }, { one: part`${{ count: filtered.matches }} task changed`, other: part`${{ count: filtered.matches }} tasks changed` })}`
+                              : gt`${plural({ count: filtered.matches }, { one: part`${{ count: filtered.matches }} task`, other: part`${{ count: filtered.matches }} tasks` })}`
                             : undefined
                         }
                       />
@@ -528,10 +521,10 @@ export function TasksPage() {
                   {filtered && filtered.items.length === 0 ? (
                     <p className="text-muted-foreground text-sm">
                       {show === "working"
-                        ? gt("No chat is working on a task right now.")
+                        ? gt`No chat is working on a task right now.`
                         : show === "waiting"
-                          ? gt("Nothing is waiting on you.")
-                          : gt("No task was added, changed or ticked off in this time.")}
+                          ? gt`Nothing is waiting on you.`
+                          : gt`No task was added, changed or ticked off in this time.`}
                     </p>
                   ) : null}
                   {isBoard ? (
@@ -552,7 +545,7 @@ export function TasksPage() {
                         />
                       ))}
                   {isBoard ? null : (
-                    <NewItemInput placeholder={gt("New project…")} onSubmit={addProject} />
+                    <NewItemInput placeholder={gt`New project…`} onSubmit={addProject} />
                   )}
                 </>
               )}
@@ -577,7 +570,7 @@ function SortMenu({ sort, onChange }: { sort: TaskSort; onChange: (sort: TaskSor
   const messages = useMessages();
   return (
     <Menu>
-      <MenuTrigger render={<Button size="compact" variant="ghost" aria-label={gt("Sort tasks")} />}>
+      <MenuTrigger render={<Button size="compact" variant="ghost" aria-label={gt`Sort tasks`} />}>
         <ArrowDownUpIcon />
         {messages(SORT_LABEL[sort])}
       </MenuTrigger>
@@ -670,21 +663,19 @@ function WatcherState() {
   const enabled = useClientSettings((settings) => settings.taskWatcherEnabled);
   if (!enabled) return null;
   const text = watcher.running
-    ? gt("Checking…")
+    ? gt`Checking…`
     : watcher.queued > 0
-      ? gt("{count, plural, one {{count} chat to check} other {{count} chats to check}}", {
-          count: watcher.queued,
-        })
+      ? gt`${plural({ count: watcher.queued }, { one: part`${{ count: watcher.queued }} chat to check`, other: part`${{ count: watcher.queued }} chats to check` })}`
       : watcher.lastFailed
-        ? gt("Last check failed")
+        ? gt`Last check failed`
         : watcher.lastRunAt
-          ? gt("Checked {time}", {
+          ? gt`Checked ${{
               time: new Date(watcher.lastRunAt).toLocaleTimeString([], {
                 hour: "numeric",
                 minute: "2-digit",
               }),
-            })
-          : gt("Waiting for a chat to finish");
+            }}`
+          : gt`Waiting for a chat to finish`;
   return (
     <span className={cn("text-muted-foreground text-xs", watcher.lastFailed && "text-destructive")}>
       {text}
@@ -704,7 +695,7 @@ function UsageButton({ open, onToggle }: { open: boolean; onToggle: () => void }
       variant={open ? "secondary" : "ghost"}
       onClick={onToggle}
       aria-pressed={open}
-      aria-label={gt("Watcher usage")}
+      aria-label={gt`Watcher usage`}
     >
       <CoinsIcon />
       <span className="tabular-nums">
@@ -740,9 +731,9 @@ function UsagePanel({ onClose }: { onClose: () => void }) {
         </Button>
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <UsageTotals label={gt("Today")} totals={summary.today} />
-        <UsageTotals label={gt("Last 7 days")} totals={summary.week} />
-        <UsageTotals label={gt("All time")} totals={summary.all} />
+        <UsageTotals label={gt`Today`} totals={summary.today} />
+        <UsageTotals label={gt`Last 7 days`} totals={summary.week} />
+        <UsageTotals label={gt`All time`} totals={summary.all} />
       </div>
       {loaded && records.length === 0 ? (
         <p className="text-muted-foreground text-sm">
@@ -785,7 +776,7 @@ function UsagePanel({ onClose }: { onClose: () => void }) {
               className="mt-2 self-start"
               onClick={() => setShowAll((value) => !value)}
             >
-              {showAll ? gt("Show fewer") : gt("Show all {count} calls", { count: records.length })}
+              {showAll ? gt`Show fewer` : gt`Show all ${{ count: records.length }} calls`}
             </Button>
           ) : null}
         </div>
@@ -804,11 +795,8 @@ function UsageTotals({ label, totals }: { label: string; totals: TaskUsageTotals
   const gt = useGT();
   const calls =
     totals.failed > 0
-      ? gt("{calls, plural, one {{calls} call} other {{calls} calls}}, {failed} failed", {
-          calls: totals.calls,
-          failed: totals.failed,
-        })
-      : gt("{calls, plural, one {{calls} call} other {{calls} calls}}", { calls: totals.calls });
+      ? gt`${plural({ calls: totals.calls }, { one: part`${{ calls: totals.calls }} call`, other: part`${{ calls: totals.calls }} calls` })}, ${{ failed: totals.failed }} failed`
+      : gt`${plural({ calls: totals.calls }, { one: part`${{ calls: totals.calls }} call`, other: part`${{ calls: totals.calls }} calls` })}`;
   return (
     <div className="flex flex-col gap-0.5 rounded-md bg-muted/50 px-3 py-2">
       <span className="text-muted-foreground text-xs">{label}</span>
@@ -832,17 +820,15 @@ function UsageRow({ record, today }: { record: TaskUsageRecord; today: string })
     ? at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : at.toLocaleDateString([], { month: "short", day: "numeric" });
   const result = !record.ok
-    ? gt("Failed")
+    ? gt`Failed`
     : record.changes === 0
-      ? gt("No change")
-      : gt("{count, plural, one {{count} change} other {{count} changes}}", {
-          count: record.changes,
-        });
+      ? gt`No change`
+      : gt`${plural({ count: record.changes }, { one: part`${{ count: record.changes }} change`, other: part`${{ count: record.changes }} changes` })}`;
   return (
     <div className="grid grid-cols-[4.5rem_1fr_7.5rem_4.5rem_5rem] items-baseline gap-3 border-b py-1.5 text-sm last:border-b-0">
       <span className="text-muted-foreground text-xs tabular-nums">{time}</span>
       <span className="min-w-0 truncate">
-        {record.chats.join(", ") || gt("(no chat)")}
+        {record.chats.join(", ") || gt`(no chat)`}
         {record.error ? (
           <span className="block truncate text-destructive text-xs">{record.error}</span>
         ) : null}
@@ -882,7 +868,7 @@ function EmptyBoard({ onCopy, copied }: { onCopy: () => void; copied: boolean })
       </div>
       <Button size="sm" variant="outline" onClick={onCopy}>
         <ClipboardCopyIcon />
-        {copied ? gt("Copied") : gt("Copy a prompt for an agent")}
+        {copied ? gt`Copied` : gt`Copy a prompt for an agent`}
       </Button>
     </div>
   );
@@ -937,7 +923,7 @@ function ProjectSection({ project, ...context }: RowContext & { project: TaskIte
         <button
           type="button"
           className="text-muted-foreground"
-          aria-label={project.collapsed ? gt("Expand project") : gt("Collapse project")}
+          aria-label={project.collapsed ? gt`Expand project` : gt`Collapse project`}
           onClick={() =>
             void changeTaskBoard((current) =>
               updateTask(current, project.id, (item) => ({
@@ -969,12 +955,12 @@ function ProjectSection({ project, ...context }: RowContext & { project: TaskIte
             if (event.key === "Enter") event.currentTarget.blur();
           }}
           className="min-w-0 flex-1 bg-transparent font-semibold text-base outline-none"
-          aria-label={gt("Project name")}
+          aria-label={gt`Project name`}
         />
         <span className="text-muted-foreground text-xs tabular-nums">
-          {open > 0 ? gt("{count} open", { count: open }) : ""}
+          {open > 0 ? gt`${{ count: open }} open` : ""}
           {workingCount > 0 ? (
-            <span className="text-info-foreground">{` · ${gt("{count} working", { count: workingCount })}`}</span>
+            <span className="text-info-foreground">{` · ${gt`${{ count: workingCount }} working`}`}</span>
           ) : null}
         </span>
         <ItemMenu item={project} project={project} isProject />
@@ -995,7 +981,7 @@ function ProjectSection({ project, ...context }: RowContext & { project: TaskIte
                   {group.milestone && group.milestone.state === "open" ? (
                     <div className="ps-6">
                       <NewItemInput
-                        placeholder={gt("Add a task to {name}…", { name: group.milestone.name })}
+                        placeholder={gt`Add a task to ${{ name: group.milestone.name }}…`}
                         onSubmit={addInMilestone(group.milestone.id)}
                         compact
                       />
@@ -1010,7 +996,7 @@ function ProjectSection({ project, ...context }: RowContext & { project: TaskIte
             <MilestoneGroupHeader project={savedProject} milestone={null} live={context.live} />
           ) : null}
           <div className="ps-6">
-            <NewItemInput placeholder={gt("Add a task…")} onSubmit={addFirst} compact />
+            <NewItemInput placeholder={gt`Add a task…`} onSubmit={addFirst} compact />
           </div>
         </div>
       )}
@@ -1094,7 +1080,7 @@ function TaskRow({ item, depth, ...context }: RowContext & { item: TaskItem; dep
             <button
               type="button"
               className="text-muted-foreground"
-              aria-label={item.collapsed ? gt("Expand") : gt("Collapse")}
+              aria-label={item.collapsed ? gt`Expand` : gt`Collapse`}
               onClick={() =>
                 void changeTaskBoard((current) =>
                   updateTask(current, item.id, (entry) => ({
@@ -1118,7 +1104,7 @@ function TaskRow({ item, depth, ...context }: RowContext & { item: TaskItem; dep
                 setTaskStatus(current, item.id, checked ? "done" : "active"),
               )
             }
-            aria-label={done ? gt("Mark as not done") : gt("Mark as done")}
+            aria-label={done ? gt`Mark as not done` : gt`Mark as done`}
           />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -1136,7 +1122,7 @@ function TaskRow({ item, depth, ...context }: RowContext & { item: TaskItem; dep
               "h-6 min-w-0 bg-transparent text-sm outline-none",
               done && "text-muted-foreground line-through",
             )}
-            aria-label={gt("Task")}
+            aria-label={gt`Task`}
           />
           {item.note || item.threads.length > 0 ? (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-0.5 text-muted-foreground text-xs">
@@ -1192,7 +1178,7 @@ function TaskRow({ item, depth, ...context }: RowContext & { item: TaskItem; dep
       {adding ? (
         <div style={{ paddingInlineStart: `${(depth - 1) * 20 + 30}px` }}>
           <NewItemInput
-            placeholder={gt("New task… (Esc to stop)")}
+            placeholder={gt`New task… (Esc to stop)`}
             compact
             autoFocus
             onCancel={() => setAdding(false)}
@@ -1214,7 +1200,7 @@ function shortDate(iso: string, nowMs: number, resolve: MessageResolver): string
   const now = new Date(nowMs);
   if (date.toDateString() === now.toDateString()) {
     const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    return resolve(msg("today {time}", { time }));
+    return resolve(msg`today ${{ time }}`);
   }
   return date.toLocaleDateString([], {
     month: "short",
@@ -1239,22 +1225,16 @@ function TaskAge({ item }: { item: TaskItem }) {
   const short = relative
     ? relative.suffix
       ? relative.value
-      : gt("now", { $context: "relative time, just happened" })
+      : gt({ context: "relative time, just happened" })`now`
     : "";
   const changed = wasUpdatedSinceAdded(item);
   const added = shortDate(item.createdAt, nowMs, messages);
   const dates =
     item.status === "done" && item.doneAt
-      ? gt("Added {added}, done {done}", {
-          added,
-          done: formatRelativeTimeLabel(item.doneAt, nowMs, messages),
-        })
+      ? gt`Added ${{ added }}, done ${{ done: formatRelativeTimeLabel(item.doneAt, nowMs, messages) }}`
       : changed
-        ? gt("Added {added}, updated {updated}", {
-            added,
-            updated: formatRelativeTimeLabel(item.updatedAt, nowMs, messages),
-          })
-        : gt("Added {added}", { added });
+        ? gt`Added ${{ added }}, updated ${{ updated: formatRelativeTimeLabel(item.updatedAt, nowMs, messages) }}`
+        : gt`Added ${{ added }}`;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -1336,7 +1316,7 @@ function ItemMenu({
       <Menu>
         <span className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-data-popup-open:opacity-100">
           <MenuTrigger
-            render={<Button size="icon-xs" variant="ghost" aria-label={gt("Task options")} />}
+            render={<Button size="icon-xs" variant="ghost" aria-label={gt`Task options`} />}
           >
             <EllipsisIcon />
           </MenuTrigger>
@@ -1396,7 +1376,7 @@ function ItemMenu({
             variant="destructive"
             onClick={() => void changeTaskBoard((current) => removeTask(current, item.id))}
           >
-            {isProject ? gt("Delete project and its tasks") : gt("Delete")}
+            {isProject ? gt`Delete project and its tasks` : gt`Delete`}
           </MenuItem>
         </MenuPopup>
       </Menu>

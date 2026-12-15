@@ -1,7 +1,5 @@
 import type { ClientSettings } from "@t3tools/contracts/settings";
-import { msg } from "gt-react";
-
-import { m } from "./i18n/messages";
+import { msg, mSource } from "gt-react";
 
 import { speakWithKokoro } from "./speech/kokoroSpeech";
 
@@ -125,7 +123,7 @@ const MAX_QUEUED = 3;
 /** Cuts long titles at a word boundary so the announcement stays short. */
 function spokenThreadTitle(title: string): string {
   const clean = title.replace(/\s+/g, " ").trim();
-  if (clean.length <= MAX_TITLE_CHARS) return clean || m(msg("Thread"));
+  if (clean.length <= MAX_TITLE_CHARS) return clean || mSource(msg("Thread"));
   const cut = clean.slice(0, MAX_TITLE_CHARS);
   const space = cut.lastIndexOf(" ");
   return (space > MAX_TITLE_CHARS / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:-]+$/, "");
@@ -136,15 +134,15 @@ export function threadSpeechText(title: string, status: string): string {
   const subject = spokenThreadTitle(title);
   switch (status) {
     case "completion":
-      return m(msg("{subject} complete", { subject }));
+      return mSource(msg`${{ subject }} complete`);
     case "approval":
-      return m(msg("{subject} needs approval", { subject }));
+      return mSource(msg`${{ subject }} needs approval`);
     case "failed":
-      return m(msg("{subject} failed", { subject }));
+      return mSource(msg`${{ subject }} failed`);
     case "limited":
-      return m(msg("{subject} hit a usage limit", { subject }));
+      return mSource(msg`${{ subject }} hit a usage limit`);
     default:
-      return m(msg("{subject} needs your input", { subject }));
+      return mSource(msg`${{ subject }} needs your input`);
   }
 }
 

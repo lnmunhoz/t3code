@@ -34,21 +34,19 @@ export function AttentionShortcutSettings() {
     setMessage(null);
     if (next !== null && (shortcut === null || !sameSnapShotShortcut(next, shortcut))) {
       if (sameSnapShotShortcut(next, snapShotShortcut)) {
-        setMessage(gt("Snapshot already uses this shortcut."));
+        setMessage(gt`Snapshot already uses this shortcut.`);
         return;
       }
       // The system-wide chord swallows the key inside T3 Code too, so only this command may share it.
       const conflict = snapShotKeybindingConflict(next, keybindings);
       if (conflict !== null && conflict !== "thread.nextAttention") {
-        setMessage(
-          gt("{command} already uses this shortcut.", { command: commandLabel(conflict) }),
-        );
+        setMessage(gt`${{ command: commandLabel(conflict) }} already uses this shortcut.`);
         return;
       }
       const availability = await bridge.checkSnapShotShortcut(next).catch(() => null);
       if (availability !== null && !availability.available) {
         setMessage(
-          availability.message ?? gt("This shortcut is already used by the system or another app."),
+          availability.message ?? gt`This shortcut is already used by the system or another app.`,
         );
         return;
       }
@@ -56,7 +54,7 @@ export function AttentionShortcutSettings() {
     try {
       await updateClientSettings({ attentionGlobalShortcut: next });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : gt("Could not save this shortcut."));
+      setMessage(error instanceof Error ? error.message : gt`Could not save this shortcut.`);
     }
   };
 
@@ -83,9 +81,7 @@ export function AttentionShortcutSettings() {
       {...searchableSetting("attention-global-shortcut")}
       description={
         message ??
-        gt(
-          "From any app, bring T3 Code forward and open the next thread that needs you or finished since you last looked.",
-        )
+        gt`From any app, bring T3 Code forward and open the next thread that needs you or finished since you last looked.`
       }
       control={
         <div className="flex items-center gap-1.5">
@@ -98,9 +94,7 @@ export function AttentionShortcutSettings() {
             type="button"
             size="xs"
             variant={recording ? "secondary" : "outline"}
-            aria-label={
-              shortcut ? gt("Change system-wide shortcut") : gt("Set system-wide shortcut")
-            }
+            aria-label={shortcut ? gt`Change system-wide shortcut` : gt`Set system-wide shortcut`}
             aria-pressed={recording}
             data-keybinding-capture=""
             onClick={() => {
@@ -111,11 +105,11 @@ export function AttentionShortcutSettings() {
             onBlur={() => setRecording(false)}
           >
             {recording ? (
-              gt("Press shortcut…")
+              gt`Press shortcut…`
             ) : shortcut ? (
               <SnapShotShortcutKeys shortcut={shortcut} />
             ) : (
-              gt("Set shortcut")
+              gt`Set shortcut`
             )}
           </Button>
         </div>

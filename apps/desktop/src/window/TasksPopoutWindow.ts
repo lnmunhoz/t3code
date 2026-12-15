@@ -1,5 +1,5 @@
-// @effect-diagnostics globalTimers:off -- Saving the window's place is debounced from Electron events.
-// @effect-diagnostics nodeBuiltinImport:off -- The window's place is a small JSON file beside the board.
+// oxlint-disable effecttsgo/global-timers -- Saving the window's place is debounced from Electron events.
+// oxlint-disable effecttsgo/node-builtin-import -- The window's place is a small JSON file beside the board.
 
 import * as NodeFS from "node:fs";
 

@@ -23,7 +23,7 @@ import {
 import { childThreadInputsTitle } from "@t3tools/client-runtime/state/threads";
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
 import * as DateTime from "effect/DateTime";
-import { mSource, msg, T, Var } from "gt-react";
+import { mSource, msg, T, Var, useGT } from "gt-react";
 import {
   CircleDashedIcon,
   CircleStopIcon,
@@ -38,6 +38,7 @@ import { Fragment } from "react";
 import type { MessageResolver } from "~/i18n/messages";
 import { tickLiveDuration } from "~/lib/tickTextContent";
 import { isMacPlatform } from "~/lib/utils";
+import { BackgroundSubagentRows, type BackgroundSubagentRow } from "./BackgroundSubagentRows";
 import { BackgroundWorkDetails } from "./BackgroundWorkDetails";
 import { UserExclamationIcon } from "../UserExclamationIcon";
 import { Button, InlineButton } from "../ui/button";
@@ -242,11 +243,12 @@ function BackgroundProgressBar({
 }: {
   readonly progress: OrchestrationV2BackgroundTaskProgress & { readonly total: number };
 }) {
+  const gt = useGT();
   const done = Math.min(progress.done ?? 0, progress.total);
   return (
     <span
       role="progressbar"
-      aria-label={progress.label ?? "Progress"}
+      aria-label={progress.label ?? gt`Progress`}
       aria-valuemin={0}
       aria-valuemax={progress.total}
       aria-valuenow={done}
@@ -312,16 +314,35 @@ function backgroundWorkNowItem(
   if (presentation === null) return null;
   const progressByTaskId = new Map(input.progress.map((progress) => [progress.taskId, progress]));
   const rows = presentation.items.map((task) => {
-    const itemKey =
-      input.tasks.find((pending) => pending.taskId === task.taskId)?.nativeItemId ?? task.taskId;
+    const pending = input.tasks.find((candidate) => candidate.taskId === task.taskId);
+    const itemKey = pending?.nativeItemId ?? task.taskId;
     // Same key derivePendingBackgroundWork gives turn-item tasks; subagent items carry progress.
-    const item = input.turnItems.findLast(
-      (candidate) => (candidate.nativeItemRef?.nativeId || candidate.id) === itemKey,
+    const item = input.turnItems.findLast((candidate) =>
+      pending?.itemId === undefined
+        ? (candidate.nativeItemRef?.nativeId || candidate.id) === itemKey
+        : candidate.id === pending.itemId,
     );
     const subagent = item?.type === "subagent" ? item : undefined;
     const progress = progressByTaskId.get(task.taskId);
     return {
       task,
+      // Fork: a subagent gets its own row under the background line. One on a linked machine
+      // opens from Details instead, which can reach that machine.
+      subagentRow:
+        !forUser && task.kind === "subagent" && !subagent?.remoteChild
+          ? ({
+              taskId: task.taskId,
+              title: task.label,
+              childThreadId: task.childThreadId ?? subagent?.childThreadId ?? null,
+              driver: subagent?.driver,
+              providerInstanceId:
+                (pending?.kind === "subagent" ? pending.providerInstanceId : undefined) ??
+                subagent?.providerInstanceId,
+              origin: subagent?.origin ?? "provider_native",
+              startedAt: item?.startedAt ? DateTime.formatIso(item.startedAt) : null,
+              progress: subagent?.progress?.trim() || null,
+            } satisfies BackgroundSubagentRow)
+          : null,
       taskId: task.taskId,
       kind: task.kind,
       label:
@@ -342,13 +363,16 @@ function backgroundWorkNowItem(
       updatedAtMs: subagent ? DateTime.toEpochMillis(subagent.updatedAt) : 0,
     };
   });
-  const [only] = rows.length === 1 ? rows : [];
-  const newest = rows
+  const isCommand = (row: (typeof rows)[number]) => row.task.kind !== "subagent";
+  // Subagents get a row each under the line, so the line describes only the other work.
+  const subagentRows = rows.flatMap((row) => (row.subagentRow ? [row.subagentRow] : []));
+  const lineRows = rows.filter((row) => row.subagentRow === null);
+  const [only] = lineRows.length === 1 ? lineRows : [];
+  const newest = lineRows
     .filter((row) => row.activity)
     .toSorted((left, right) => right.updatedAtMs - left.updatedAtMs)[0];
-  const isCommand = (row: (typeof rows)[number]) => row.task.kind !== "subagent";
-  const startedAtMs = only?.startedAtMs ?? null;
-  const counted = (only ? [only] : rows)
+  const startedAtMs = rows.length === 1 ? (only?.startedAtMs ?? null) : null;
+  const counted = (only ? [only] : lineRows)
     .map((row) => row.progress)
     .find((progress) => progress?.total !== undefined);
   return {
@@ -362,6 +386,11 @@ function backgroundWorkNowItem(
     ),
     title: forUser ? (
       <T>Waiting on you</T>
+    ) : subagentRows.length > 0 && rows.length === 1 ? (
+      // The row names a lone subagent, so the line only says what the thread is doing.
+      resolve(presentation.waiting ? msg("Waiting on a subagent") : msg("Running a subagent"))
+    ) : subagentRows.length > 0 ? (
+      presentation.title
     ) : only && typeof only.label !== "string" && only.task.label !== only.task.kind ? (
       <>
         {presentation.waiting ? (
@@ -395,14 +424,22 @@ function backgroundWorkNowItem(
       <>
         {newest.label}: {newest.activity}
       </>
-    ) : (
-      compactBackgroundWorkLabels(rows, resolve).map((row, index) => (
+    ) : lineRows.length > 0 ? (
+      compactBackgroundWorkLabels(lineRows, resolve).map((row, index) => (
         <Fragment key={row.taskId}>
           {index > 0 ? ", " : null}
           {row.label}
         </Fragment>
       ))
-    ),
+    ) : undefined,
+    body:
+      subagentRows.length > 0 ? (
+        <BackgroundSubagentRows
+          environmentId={input.environmentId}
+          rows={subagentRows}
+          onOpenThread={(threadId, intent) => onOpenThread(threadId, undefined, intent)}
+        />
+      ) : undefined,
     actions: (
       <>
         {counted?.total === undefined ? null : (
@@ -411,14 +448,17 @@ function backgroundWorkNowItem(
         {startedAtMs === null ? null : (
           <span ref={tickLiveDuration(startedAtMs, resolve)} className="tabular-nums" />
         )}
-        <BackgroundWorkDetails
-          environmentId={input.environmentId}
-          threadId={input.threadId}
-          tasks={input.tasks}
-          turnItems={input.turnItems}
-          onOpenThread={onOpenThread}
-          lineLabel={forUser ? undefined : only?.task.label}
-        />
+        {/* For subagents alone the rows already show everything the dialog would. */}
+        {lineRows.length > 0 ? (
+          <BackgroundWorkDetails
+            environmentId={input.environmentId}
+            threadId={input.threadId}
+            tasks={input.tasks}
+            turnItems={input.turnItems}
+            onOpenThread={onOpenThread}
+            lineLabel={forUser ? undefined : only?.task.label}
+          />
+        ) : null}
         {input.showStop ? (
           <InlineButton disabled={input.stopDisabled} onClick={() => void input.onStop()}>
             {input.stopping ? (

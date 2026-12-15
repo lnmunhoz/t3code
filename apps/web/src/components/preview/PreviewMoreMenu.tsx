@@ -124,7 +124,7 @@ export function PreviewMoreMenu({
         {move ? <MenuItem onClick={move.onMove}>{move.label}</MenuItem> : null}
         {pin ? (
           <MenuItem onClick={pin.onToggle}>
-            {pin.pinned ? gt("Unpin from project") : gt("Pin to project")}
+            {pin.pinned ? gt`Unpin from project` : gt`Pin to project`}
           </MenuItem>
         ) : null}
         <MenuItem onClick={onToggleDeviceToolbar} disabled={disabled}>

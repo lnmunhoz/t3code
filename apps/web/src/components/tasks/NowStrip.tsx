@@ -40,7 +40,7 @@ export function NowStrip({
   if (rows.length === 0) return null;
   return (
     <section
-      aria-label={gt("Now", { $context: "heading for tasks in progress right now" })}
+      aria-label={gt({ context: "heading for tasks in progress right now" })`Now`}
       className="flex flex-col gap-0.5 rounded-lg border p-1.5"
     >
       <h2 className="px-1.5 pt-0.5 pb-1 font-medium text-muted-foreground text-xs">
@@ -129,7 +129,7 @@ export function DoneTodayButton({ board }: { board: TaskBoard }) {
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button size="compact" variant="ghost" aria-label={gt("Done today")} />}
+        render={<Button size="compact" variant="ghost" aria-label={gt`Done today`} />}
       >
         <CircleCheckIcon />
         <T>
@@ -139,7 +139,7 @@ export function DoneTodayButton({ board }: { board: TaskBoard }) {
           done today
         </T>
       </PopoverTrigger>
-      <PopoverPopup align="end" aria-label={gt("Done today")} className="w-80">
+      <PopoverPopup align="end" aria-label={gt`Done today`} className="w-80">
         <div className="flex max-h-96 flex-col gap-1 overflow-y-auto">
           {rows.map(({ project, item }) => (
             <div key={item.id} className="flex items-start gap-2 py-0.5 text-sm">
@@ -180,7 +180,7 @@ export function PinWindowButton() {
   }, [bridge]);
   const gt = useGT();
   if (!bridge?.pinPopout) return null;
-  const label = pinned ? gt("Stop keeping on top") : gt("Keep on top of other apps");
+  const label = pinned ? gt`Stop keeping on top` : gt`Keep on top of other apps`;
   return (
     <Tooltip>
       <TooltipTrigger

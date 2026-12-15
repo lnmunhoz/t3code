@@ -1,5 +1,5 @@
-// @effect-diagnostics globalTimers:off -- The file watcher debounces from fs callbacks outside any Effect fiber.
-// @effect-diagnostics nodeBuiltinImport:off -- This desktop-only helper owns a file watcher and a Claude CLI child process.
+// oxlint-disable effecttsgo/global-timers -- The file watcher debounces from fs callbacks outside any Effect fiber.
+// oxlint-disable effecttsgo/node-builtin-import -- This desktop-only helper owns a file watcher and a Claude CLI child process.
 
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";

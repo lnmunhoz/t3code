@@ -34,7 +34,7 @@ export function ComposerThreadLabel(props: {
         {isTaskBoardAvailable() ? (
           <button
             type="button"
-            aria-label={gt("Show this project's tasks")}
+            aria-label={gt`Show this project's tasks`}
             className="-ml-0.5 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
             onClick={() =>
               useRightPanelStore

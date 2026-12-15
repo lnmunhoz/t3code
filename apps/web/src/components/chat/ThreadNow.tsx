@@ -1,9 +1,11 @@
-import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
+import { ChevronRightIcon, CircleAlertIcon, RefreshCwIcon } from "lucide-react";
+import * as Schema from "effect/Schema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { observeResize } from "~/lib/observeResize";
 import { threadSyncLabel, type ThreadSyncPhase } from "../../threadSync";
 import { cn } from "~/lib/utils";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMessages } from "gt-react";
 
 /** A line of thread state for the end of the timeline. */
@@ -13,7 +15,12 @@ export interface ThreadNowItem {
   readonly title: ReactNode;
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
+  /** Rows under the line, such as the subagents it waits on; the title expands them. */
+  readonly body?: ReactNode;
 }
+
+// One device-wide choice, so the list stays open or closed from turn to turn.
+const BODY_OPEN_STORAGE_KEY = "t3code:thread-now-body-open:v1";
 
 /** Matches ThreadStatusLine, so every line at the end of the timeline reads as one family. */
 const lineClassName = cn(
@@ -42,30 +49,62 @@ function ThreadNowLine({
     measure();
     return observeResize(text, measure);
   });
-  return (
+  const [bodyOpen, setBodyOpen] = useLocalStorage(BODY_OPEN_STORAGE_KEY, false, Schema.Boolean);
+  const open = item.body !== undefined && bodyOpen;
+  const text = (
+    <span ref={textRef} className="min-w-0 truncate">
+      {item.title}
+      {item.description ? (
+        <>
+          {" "}
+          <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
+            {item.description}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+  const line = (
     <div
       role={announce ? "alert" : undefined}
-      className={cn(lineClassName, "items-baseline")}
+      className={cn(lineClassName, "items-baseline", open && "pb-1")}
       data-thread-now-line="true"
     >
       <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
         {item.icon}
       </span>
-      <span ref={textRef} className="min-w-0 truncate">
-        {item.title}
-        {item.description ? (
-          <>
-            {" "}
-            <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
-              {item.description}
-            </span>
-          </>
-        ) : null}
-      </span>
+      {item.body === undefined ? (
+        text
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setBodyOpen(!open)}
+          className="flex min-w-0 cursor-pointer items-baseline gap-1 rounded-sm text-start outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          {text}
+          <ChevronRightIcon
+            aria-hidden
+            className={cn(
+              "self-center transition-transform duration-150 motion-reduce:transition-none",
+              open && "rotate-90",
+            )}
+          />
+        </button>
+      )}
       {item.actions ? (
         <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
       ) : null}
     </div>
+  );
+  if (!open) return line;
+  return (
+    <>
+      {line}
+      <div className="mx-auto w-full min-w-0 max-w-(--chat-content-max-width) px-1 pb-2">
+        {item.body}
+      </div>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import {
   ChevronRightIcon,
   CircleCheckIcon,
@@ -31,7 +31,7 @@ import { useOpenTaskThread } from "./tasksPopout";
 
 const GROUPS: ReadonlyArray<{
   id: KanbanColumn;
-  title: string;
+  title: string | Msg;
   Icon: LucideIcon;
   tone: string;
 }> = [
@@ -41,7 +41,7 @@ const GROUPS: ReadonlyArray<{
   { id: "waiting", title: msg("Waiting on you"), Icon: CirclePauseIcon, tone: "text-warning" },
   {
     id: "done",
-    title: msg("Done", { $context: "task state" }),
+    title: msg({ context: "task state" })`Done`,
     Icon: CircleCheckIcon,
     tone: "text-success",
   },
@@ -143,7 +143,7 @@ function Row({
             setTaskStatus(current, item.id, done ? "active" : "done"),
           )
         }
-        aria-label={done ? gt("Mark as not done") : gt("Mark as done")}
+        aria-label={done ? gt`Mark as not done` : gt`Mark as done`}
         className="flex shrink-0 rounded-full text-muted-foreground hover:text-success"
       >
         <group.Icon aria-hidden className={cn("size-4", group.tone)} />

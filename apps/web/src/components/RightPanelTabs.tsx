@@ -1149,7 +1149,7 @@ function RightPanelTab(
       {props.pinned ? (
         <PinIcon
           className="size-2.5 shrink-0 text-muted-foreground"
-          aria-label={gt("Pinned to project")}
+          aria-label={gt`Pinned to project`}
         />
       ) : null}
       {audio === "none" || !audioRuntimeTabId ? null : (

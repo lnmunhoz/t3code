@@ -1,4 +1,4 @@
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, part, plural } from "gt-react";
 import { ChevronRightIcon, HistoryIcon, MessageSquareIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -69,12 +69,12 @@ export function QuestionsView() {
             size="sm"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
-            placeholder={gt("Search questions, answers and chats")}
-            aria-label={gt("Search questions")}
+            placeholder={gt`Search questions, answers and chats`}
+            aria-label={gt`Search questions`}
           />
         </InputGroup>
         <ToggleGroup
-          aria-label={gt("Kind", { $context: "filter by type of entry" })}
+          aria-label={gt({ context: "filter by type of entry" })`Kind`}
           variant="segmented"
           value={[kind]}
           onValueChange={(next) => {
@@ -94,9 +94,7 @@ export function QuestionsView() {
       <div className="-mt-2">
         <DateFilterBar
           filter={dateFilter}
-          count={gt("{count, plural, one {{count} entry} other {{count} entries}}", {
-            count: shown.length,
-          })}
+          count={gt`${plural({ count: shown.length }, { one: part`${{ count: shown.length }} entry`, other: part`${{ count: shown.length }} entries` })}`}
         />
       </div>
       {loaded && entries.length === 0 ? (
@@ -139,46 +137,26 @@ function BackfillMenu() {
   const [running, setRunning] = useState(false);
   const run = (hours: number) => {
     setRunning(true);
-    setStatus(gt("Reading chats…"));
+    setStatus(gt`Reading chats…`);
     void backfillQuestions(hours * 60 * 60 * 1000, (done, total) =>
       setStatus(
-        total === 0
-          ? gt("Nothing new to log")
-          : gt("Summarizing {done} of {total} prompts…", { done, total }),
+        total === 0 ? gt`Nothing new to log` : gt`Summarizing ${{ done }} of ${{ total }} prompts…`,
       ),
     )
       .then((result) =>
         setStatus(
           !result.ready
-            ? gt("The watcher isn't running in this window")
+            ? gt`The watcher isn't running in this window`
             : result.runs === 0
               ? result.read < result.chats
-                ? gt(
-                    "{chats, plural, one {Nothing new in {chats} chat ({unread} couldn't be read)} other {Nothing new in {chats} chats ({unread} couldn't be read)}}",
-                    { chats: result.chats, unread: result.chats - result.read },
-                  )
-                : gt(
-                    "{chats, plural, one {Nothing new in {chats} chat} other {Nothing new in {chats} chats}}",
-                    { chats: result.chats },
-                  )
+                ? gt`${plural({ chats: result.chats }, { one: part`Nothing new in ${{ chats: result.chats }} chat (${{ unread: result.chats - result.read }} couldn't be read)`, other: part`Nothing new in ${{ chats: result.chats }} chats (${{ unread: result.chats - result.read }} couldn't be read)` })}`
+                : gt`${plural({ chats: result.chats }, { one: part`Nothing new in ${{ chats: result.chats }} chat`, other: part`Nothing new in ${{ chats: result.chats }} chats` })}`
               : result.failed > 0
-                ? gt(
-                    "{failed, plural, one {Added {entries} from {runs} prompts for {cost}, {failed} call failed} other {Added {entries} from {runs} prompts for {cost}, {failed} calls failed}}",
-                    {
-                      entries: result.entries,
-                      runs: result.runs,
-                      cost: formatUsd(result.costUsd),
-                      failed: result.failed,
-                    },
-                  )
-                : gt("Added {entries} from {runs} prompts for {cost}", {
-                    entries: result.entries,
-                    runs: result.runs,
-                    cost: formatUsd(result.costUsd),
-                  }),
+                ? gt`${plural({ failed: result.failed }, { one: part`Added ${{ entries: result.entries }} from ${{ runs: result.runs }} prompts for ${{ cost: formatUsd(result.costUsd) }}, ${{ failed: result.failed }} call failed`, other: part`Added ${{ entries: result.entries }} from ${{ runs: result.runs }} prompts for ${{ cost: formatUsd(result.costUsd) }}, ${{ failed: result.failed }} calls failed` })}`
+                : gt`Added ${{ entries: result.entries }} from ${{ runs: result.runs }} prompts for ${{ cost: formatUsd(result.costUsd) }}`,
         ),
       )
-      .catch(() => setStatus(gt("The backfill failed")))
+      .catch(() => setStatus(gt`The backfill failed`))
       .finally(() => setRunning(false));
   };
   return (
@@ -187,7 +165,7 @@ function BackfillMenu() {
       <Menu>
         <MenuTrigger
           disabled={running}
-          render={<Button size="compact" variant="ghost" aria-label={gt("Fill in past chats")} />}
+          render={<Button size="compact" variant="ghost" aria-label={gt`Fill in past chats`} />}
         >
           <HistoryIcon />
           <T>Fill in</T>
@@ -250,7 +228,7 @@ function ChatQuestions({ thread }: { thread: QuestionThreadGroup }) {
         className="flex min-w-0 items-center gap-1.5 self-start rounded px-1 py-0.5 text-muted-foreground text-xs hover:bg-accent hover:text-foreground"
       >
         <MessageSquareIcon className="size-3 shrink-0" />
-        <span className="truncate">{thread.threadTitle || gt("Untitled chat")}</span>
+        <span className="truncate">{thread.threadTitle || gt`Untitled chat`}</span>
       </button>
       <div className="flex flex-col">
         {shown.map((entry) => (
@@ -264,7 +242,7 @@ function ChatQuestions({ thread }: { thread: QuestionThreadGroup }) {
           className="self-start"
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? gt("Show fewer") : gt("Show {hidden} more", { hidden })}
+          {expanded ? gt`Show fewer` : gt`Show ${{ hidden }} more`}
         </Button>
       ) : null}
     </div>

@@ -4,9 +4,9 @@
  * is counted from those tasks. Sub-tasks follow their task, so only a project's direct tasks
  * count. Pure helpers; the views and the `tasks` command go through them.
  */
-import { msg } from "gt-react";
+import { msg, mSource, part, plural } from "gt-react";
 
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 
 import {
   updateTask,
@@ -235,7 +235,7 @@ export type DueTone = "late" | "soon" | "later";
 export function dueWords(
   due: string | undefined,
   nowMs: number,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): { text: string; tone: DueTone } | null {
   if (!due) return null;
   const [year, month, day] = due.split("-").map(Number);
@@ -247,16 +247,14 @@ export function dueWords(
   if (days < 0) {
     return {
       text: resolve(
-        msg("{count, plural, one {{count} day late} other {{count} days late}}", {
-          count: -days,
-        }),
+        msg`${plural({ count: -days }, { one: part`${{ count: -days }} day late`, other: part`${{ count: -days }} days late` })}`,
       ),
       tone: "late",
     };
   }
   return {
     text: resolve(
-      msg("{count, plural, one {{count} day left} other {{count} days left}}", { count: days }),
+      msg`${plural({ count: days }, { one: part`${{ count: days }} day left`, other: part`${{ count: days }} days left` })}`,
     ),
     tone: days <= 2 ? "soon" : "later",
   };

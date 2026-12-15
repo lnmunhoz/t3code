@@ -126,7 +126,7 @@ function Card({
             setTaskStatus(current, item.id, checked ? "done" : "active"),
           )
         }
-        aria-label={done ? gt("Mark as not done") : gt("Mark as done")}
+        aria-label={done ? gt`Mark as not done` : gt`Mark as done`}
       />
       <button
         type="button"

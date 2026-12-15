@@ -73,9 +73,9 @@ export function MusicBarsLookSettings() {
     <div className="mt-2 mb-2 border-l-2 border-border/60 ps-3">
       <MusicMeterAccessRow />
       <SettingsRow
-        title={gt("Position")}
+        title={gt`Position`}
         className="px-0 py-2 sm:px-0"
-        description={gt("Down the left edge, or along the bottom of the window.")}
+        description={gt`Down the left edge, or along the bottom of the window.`}
         control={
           <div className="w-full sm:w-40">
             <Select
@@ -87,12 +87,12 @@ export function MusicBarsLookSettings() {
               <SelectTrigger
                 size="sm"
                 className="w-full min-w-0"
-                aria-label={gt("Music bars position")}
+                aria-label={gt`Music bars position`}
               >
                 <SelectValue>
                   {look.position === "left"
-                    ? gt("Left edge")
-                    : gt("Bottom", { $context: "position, along the bottom of the window" })}
+                    ? gt`Left edge`
+                    : gt({ context: "position, along the bottom of the window" })`Bottom`}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -181,13 +181,11 @@ function MusicMeterAccessRow() {
   if (!request) return null;
   return (
     <SettingsRow
-      title={gt("Audio access")}
+      title={gt`Audio access`}
       className="px-0 py-2 sm:px-0"
       description={
         state === "idle" || state === "asking"
-          ? gt(
-              "macOS calls it Microphone access for t3-audio-meter. It only measures Spotify and Apple Music and keeps no audio.",
-            )
+          ? gt`macOS calls it Microphone access for t3-audio-meter. It only measures Spotify and Apple Music and keeps no audio.`
           : ACCESS_MESSAGES[state]
       }
       control={
@@ -200,7 +198,7 @@ function MusicMeterAccessRow() {
             void request().then(setState, () => setState("denied"));
           }}
         >
-          {state === "asking" ? gt("Waiting for macOS…") : gt("Allow audio access")}
+          {state === "asking" ? gt`Waiting for macOS…` : gt`Allow audio access`}
         </Button>
       }
     />

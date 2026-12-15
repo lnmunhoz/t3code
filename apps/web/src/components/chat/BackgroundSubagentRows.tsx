@@ -53,7 +53,7 @@ export function BackgroundSubagentRows(props: {
     : derivedEntries;
   return (
     <ul
-      aria-label={gt("Subagents")}
+      aria-label={gt`Subagents`}
       // Pulls the rows' own padding out so their icons sit under the line's icon.
       // Four and a half rows, so a longer list shows it scrolls instead of pushing the composer.
       className="m-0 -ms-2.5 -me-1 max-h-36 list-none overflow-y-auto p-0"
@@ -104,7 +104,7 @@ function BackgroundSubagentRowItem(props: {
           render={
             <ThreadDetailsControl
               part="row"
-              aria-label={gt("Open {title} chat", { title: row.title })}
+              aria-label={gt`Open ${{ title: row.title }} chat`}
               disabled={childThreadId === null}
               {...(childThreadId === null
                 ? {}

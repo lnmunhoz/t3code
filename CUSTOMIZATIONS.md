@@ -6,6 +6,19 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-15 — Synced with upstream Nightly v0.1.17-nightly.20261215.6253
+
+**What:** Rebased the customizations from `v0.1.14-nightly.20261130.5508` onto `v0.1.17-nightly.20261215.6253` (4,203 upstream commits). The old branch is kept as `backup/custom-nightly-pre-20261215`. Where upstream had changed the same code:
+
+- Replaced by upstream, so dropped: "Move a No project thread into a project" (2026-11-14). Upstream now moves any thread between projects (`ThreadWorkspaceService`, the thread menu's Move to project dialog, on web, desktop and mobile). The agent tool `t3_thread_move`, which let a thread move itself when its turn ended, is gone with it; upstream has no agent tool for moves yet. "Foreground subagents show in the sidebar" (2026-11-25) and its partial revert are dropped too: the shell's new upstream `runningSubagentCount` counts foreground subagents, and the sidebar labels now read it.
+- Copy: upstream moved to tagged templates (`` gt`…` ``, `` msg`…${{ x }}` ``, `gt({ context })`, `plural`/`part`), and `m` left `~/i18n/messages`. Every custom `gt("…", {…})` call was rewritten; code outside React uses `mSource` or `useMessages()`. Translations of custom strings were carried over by English text; messages with values show English until translated again.
+- Status: the plain-text question check now lives in the shared `resolveThreadRequest` (client-runtime), so web and mobile both show Awaiting Input. The jump helpers (`resolveThreadAttentionRank`, `resolveNextAttentionThreadKey`) were rebuilt on `ThreadListStatus`; the folder dot is upstream's.
+- Sidebar row, subagent rows above the chat and `ThreadNow` were re-applied onto upstream's rewritten markup: tree guide lines, unread pulse and dot, "Working with / Waiting on N subagents", the collapsible subagent list. Upstream's own subagent badge stays. The sidebar pill (`resolveThreadStatusPill`) no longer says how many subagents.
+- Settings opens on the last page through upstream's `redirectSettingsEntry`. Pinned browser tabs, background progress, the notification wake fix and the reply check were merged into upstream's new shell patch schema, compact shell wire, `ws.ts` handler groups and right-panel reconcile code.
+- Tests: upstream deleted many tests; custom tests on deleted helpers went with them. `ReplyQuestionReactor.test.ts` was dropped (upstream removed its `ProviderReplayHarness`); the pure `replyQuestion.test.ts` stays. Tests that used `vi.mock` (now banned) were reduced or moved: the music meter parser lives in `musicMeterReading.ts` and is tested without mocks.
+
+**Why:** "What is my t3 version? Please update to the latest."
+
 ## 2026-12-07 — Music bars work in the packaged app
 
 **What:** Packaged macOS builds (T3 Code Stable) now include the music meter. `stageAppleSpeech` in `scripts/build-desktop-artifact.ts` also runs `apps/desktop/scripts/build-audio-meter.mjs --output …`, and the bundle ships at `Resources/audio-meter/T3 Code Music Meter.app`, where `musicLevels.ts` already looked. With `--output`, a failed meter build fails the package instead of shipping without it. The meter builds for the host architecture only.

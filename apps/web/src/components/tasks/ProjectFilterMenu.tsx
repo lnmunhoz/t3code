@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { T, useGT, part, plural } from "gt-react";
 import { FolderGit2Icon, LayersIcon } from "lucide-react";
 import { use, useState } from "react";
 
@@ -38,14 +38,12 @@ export function ProjectFilterMenu({
   const shown = board.items.filter((project) => !hidden.has(project.id));
   const allShown = shown.length === board.items.length;
   const label = allShown
-    ? gt("All projects")
+    ? gt`All projects`
     : shown.length === 1
       ? shown[0]!.text
       : shown.length === 0
-        ? gt("No projects")
-        : gt("{count, plural, one {{count} project} other {{count} projects}}", {
-            count: shown.length,
-          });
+        ? gt`No projects`
+        : gt`${plural({ count: shown.length }, { one: part`${{ count: shown.length }} project`, other: part`${{ count: shown.length }} projects` })}`;
   const needle = query.trim().toLowerCase();
   const visible = board.items.filter(
     (project) => needle.length === 0 || project.text.toLowerCase().includes(needle),
@@ -63,7 +61,7 @@ export function ProjectFilterMenu({
           <Button
             size="compact"
             variant={allShown ? "ghost" : "secondary"}
-            aria-label={gt("Filter by project")}
+            aria-label={gt`Filter by project`}
           />
         }
       >
@@ -76,8 +74,8 @@ export function ProjectFilterMenu({
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
-            placeholder={gt("Search projects")}
-            aria-label={gt("Search projects")}
+            placeholder={gt`Search projects`}
+            aria-label={gt`Search projects`}
           />
         ) : null}
         <MenuCheckboxItem

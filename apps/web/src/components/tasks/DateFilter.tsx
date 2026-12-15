@@ -1,4 +1,4 @@
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { CalendarIcon, XIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -15,11 +15,11 @@ import {
   type TimeWindow,
 } from "./taskQuestions.logic";
 
-const PERIODS: ReadonlyArray<{ value: QuestionPeriod; label: string }> = [
+const PERIODS: ReadonlyArray<{ value: QuestionPeriod; label: string | Msg }> = [
   { value: "today", label: msg("Today") },
   { value: "3d", label: msg("3 days") },
   { value: "7d", label: msg("7 days") },
-  { value: "all", label: msg("All", { $context: "time period, everything" }) },
+  { value: "all", label: msg({ context: "time period, everything" })`All` },
 ];
 
 interface DayRange {
@@ -83,7 +83,7 @@ export function DateFilterBar({ filter, count }: { filter: DateFilterState; coun
   return (
     <div className="flex flex-wrap items-center gap-2">
       <ToggleGroup
-        aria-label={gt("When")}
+        aria-label={gt`When`}
         variant="segmented"
         value={range ? [] : [filter.period]}
         onValueChange={(next) => {
@@ -103,14 +103,14 @@ export function DateFilterBar({ filter, count }: { filter: DateFilterState; coun
             <Button
               size="compact"
               variant={range ? "secondary" : "ghost"}
-              aria-label={gt("Pick dates")}
+              aria-label={gt`Pick dates`}
             />
           }
         >
           <CalendarIcon />
-          {range ? rangeLabel(range) : gt("Pick dates")}
+          {range ? rangeLabel(range) : gt`Pick dates`}
         </PopoverTrigger>
-        <PopoverPopup align="start" aria-label={gt("Pick dates")}>
+        <PopoverPopup align="start" aria-label={gt`Pick dates`}>
           <Calendar
             mode="range"
             selected={range ? { from: range.from, to: range.to } : undefined}
@@ -130,7 +130,7 @@ export function DateFilterBar({ filter, count }: { filter: DateFilterState; coun
         <Button
           size="icon-sm"
           variant="ghost"
-          aria-label={gt("Clear dates")}
+          aria-label={gt`Clear dates`}
           onClick={() => filter.setRange(null)}
         >
           <XIcon />

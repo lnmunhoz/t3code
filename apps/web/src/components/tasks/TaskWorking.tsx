@@ -85,7 +85,7 @@ function RemoteMachine({ environmentId }: { environmentId: string }) {
   const id = environmentId as EnvironmentId;
   const label =
     identities.find((identity) => identity.environmentId === id)?.label ??
-    gt("Remote", { $context: "machine label" });
+    gt({ context: "machine label" })`Remote`;
   return (
     <Tooltip>
       <TooltipTrigger
