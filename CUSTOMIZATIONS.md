@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-16 — Provider limit rings in the composer strip
+
+**What:** The composer's context strip shows one small ring per provider with usage limits, right after the run context ("Local checkout"). Each ring has the provider's logo in the middle and its brand color (`barColor`). The arc fills clockwise from 12 o'clock with what is left of the tightest headline window (session or general weekly; for Claude the weekly window is `seven_day`, not the model-scoped ones). The color turns warning at 20% left and error at 10%, and the arc shows used instead when "show used" is on. Hover lists every window with its reset time; a click opens Usage on the Limits tab. Rings use limits from the composer's own environment, including CLIProxyAPI hub pools. New `apps/web/src/components/chat/ComposerLimitRings.tsx`, rendered in `BranchToolbar.tsx`. All copy reuses existing strings. Like the rest of that strip group, the rings hide on narrow composers.
+
+**Why:** "I thought T3 had like some option that shows like on the footer all the limits of all the providers." Then: "Make it like a circular thingy, that shows the usage with provider logo in the middle, for my three connected provicers", placed after "Local checkout" in the composer, "same as how OpenBot does".
+
 ## 2026-12-15 — Synced with upstream Nightly v0.1.17-nightly.20261215.6253
 
 **What:** Rebased the customizations from `v0.1.14-nightly.20261130.5508` onto `v0.1.17-nightly.20261215.6253` (4,203 upstream commits). The old branch is kept as `backup/custom-nightly-pre-20261215`. Where upstream had changed the same code:

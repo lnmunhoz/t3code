@@ -71,6 +71,7 @@ import {
   THREAD_DETAILS_PANEL_LOCKED_ROW_CLASS,
 } from "./chat/threadDetailsPanelStyles";
 import { ComposerControl } from "./chat/ComposerControl";
+import { ComposerLimitRings } from "./chat/ComposerLimitRings";
 import {
   Menu,
   MenuGroup,
@@ -950,6 +951,7 @@ export const BranchToolbar = memo(function BranchToolbar({
               onUsePreviousWorktree={onUsePreviousWorktree}
             />
           ) : null}
+          <ComposerLimitRings environmentId={environmentId} />
         </div>
       ) : null}
 
