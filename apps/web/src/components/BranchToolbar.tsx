@@ -909,6 +909,7 @@ export const BranchToolbar = memo(function BranchToolbar({
       {showGitControls ? (
         <div className="contents @xl/composer-surface:hidden">
           <RunContextSelector {...runContextProps} />
+          <ComposerLimitRings environmentId={environmentId} />
         </div>
       ) : null}
       {showGitControls || showEnvironmentIndicator ? (

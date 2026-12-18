@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-18 — Limit rings also show on narrow composers
+
+**What:** The provider limit rings (2026-12-16) now also render in the compact strip layout. Below the `@xl` composer width, that layout replaces the machine and workspace controls with one run-context control. The rings sit right after it, before the branch. `BranchToolbar.tsx` renders `ComposerLimitRings` in both layout groups. CSS hides one group, so only one set of rings is visible.
+
+**Why:** "Not sure why when I have an active thread that I'm working on the things that we implemented here are not showing in the bottom for some reason." The thread's composer was narrow enough to use the compact layout, which had no rings.
+
 ## 2026-12-16 — Provider limit rings in the composer strip
 
 **What:** The composer's context strip shows one small ring per provider with usage limits, right after the run context ("Local checkout"). Each ring has the provider's logo in the middle and its brand color (`barColor`). The arc fills clockwise from 12 o'clock with what is left of the tightest headline window (session or general weekly; for Claude the weekly window is `seven_day`, not the model-scoped ones). The color turns warning at 20% left and error at 10%, and the arc shows used instead when "show used" is on. Hover lists every window with its reset time; a click opens Usage on the Limits tab. Rings use limits from the composer's own environment, including CLIProxyAPI hub pools. New `apps/web/src/components/chat/ComposerLimitRings.tsx`, rendered in `BranchToolbar.tsx`. All copy reuses existing strings. Like the rest of that strip group, the rings hide on narrow composers.
