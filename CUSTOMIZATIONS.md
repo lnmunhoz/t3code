@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-18 — Limit rings move to a column left of the composer
+
+**What:** On screens 640px and wider, the provider limit rings stack vertically in the empty gutter to the left of the composer card, aligned to its bottom. The tooltip opens to the right. The rings no longer depend on the context strip, so they also show in active threads where the strip is hidden. Below 640px the chat lane has no gutter, so the rings stay in the strip (both layout groups) as before. `ComposerLimitRings.tsx` takes a `placement` prop (`"gutter"` or `"strip"`); `ChatView.tsx` renders the gutter column inside `ComposerSurface.Host`.
+
+**Why:** "Oh, I think depending on the screen size it's getting like hidden So maybe we could like put it somewhere else." Then, circling the space left of the composer: "I'm thinking we could show like in here instead vertically".
+
 ## 2026-12-18 — Limit rings also show on narrow composers
 
 **What:** The provider limit rings (2026-12-16) now also render in the compact strip layout. Below the `@xl` composer width, that layout replaces the machine and workspace controls with one run-context control. The rings sit right after it, before the branch. `BranchToolbar.tsx` renders `ComposerLimitRings` in both layout groups. CSS hides one group, so only one set of rings is visible.

@@ -41,11 +41,16 @@ function headlineWindows(pool: LimitPool, windows: readonly LimitPoolWindow[]) {
   return headline.length > 0 ? headline : windows.slice(0, 1);
 }
 
-/** One ring per provider with limits, filled by the tightest of its session and weekly windows. */
+/**
+ * One ring per provider with limits, filled by the tightest of its session and weekly windows.
+ * `gutter` stacks them beside the composer card; the strip keeps them only on phones, where the lane has no gutter.
+ */
 export const ComposerLimitRings = memo(function ComposerLimitRings({
   environmentId,
+  placement,
 }: {
   readonly environmentId: EnvironmentId;
+  readonly placement: "strip" | "gutter";
 }) {
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   const nowMinute = useNowMinute();
@@ -55,19 +60,39 @@ export const ComposerLimitRings = memo(function ComposerLimitRings({
     (pool) => pool.windows.length > 0,
   );
   if (pools.length === 0) return null;
+  if (placement === "gutter") {
+    return (
+      <div
+        className="absolute right-full bottom-1.5 me-2 hidden flex-col items-center gap-1 sm:flex"
+        data-composer-context-control
+      >
+        {pools.map((pool) => (
+          <LimitRing key={pool.driver} pool={pool} now={now} tooltipSide="right" />
+        ))}
+      </div>
+    );
+  }
   return (
-    <>
+    <div className="contents sm:hidden">
       <Separator orientation="vertical" className="mx-0.5 h-3.5!" data-composer-context-control />
       <div className="flex shrink-0 items-center" data-composer-context-control>
         {pools.map((pool) => (
-          <LimitRing key={pool.driver} pool={pool} now={now} />
+          <LimitRing key={pool.driver} pool={pool} now={now} tooltipSide="top" />
         ))}
       </div>
-    </>
+    </div>
   );
 });
 
-function LimitRing({ pool, now }: { readonly pool: LimitPool; readonly now: number }) {
+function LimitRing({
+  pool,
+  now,
+  tooltipSide,
+}: {
+  readonly pool: LimitPool;
+  readonly now: number;
+  readonly tooltipSide: "top" | "right";
+}) {
   const gt = useGT();
   const m = useMessages();
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
@@ -105,6 +130,7 @@ function LimitRing({ pool, now }: { readonly pool: LimitPool; readonly now: numb
   });
   return (
     <SharedTooltipTrigger
+      side={tooltipSide}
       render={
         <ComposerControl
           size="xs"
