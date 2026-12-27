@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-27 — Weekly-reset labels move right of the rings
+
+**What:** The weekly-reset label now sits to the right of each gutter ring with a 4px gap, between the ring and the composer card. The rings stay in one left-aligned column. The side padding is smaller, so the worst case ("23h") still fits the 3rem gutter (47.8px measured). Change is in `ComposerLimitRings.tsx`.
+
+**Why:** "it needs a little spacing and show on the right"
+
 ## 2026-12-27 — Limit rings show time until the weekly reset
 
 **What:** In the gutter column left of the composer, each provider limit ring has a short label on its left with the time until its weekly window resets: whole days ("6d") from one day out, otherwise hours rounded up ("15h", at least "1h"). The label has at most three characters, so the column still fits the 3rem gutter at full chat width. A provider with no weekly window shows no label. The phone strip keeps the rings without labels. Change is in `ComposerLimitRings.tsx`.

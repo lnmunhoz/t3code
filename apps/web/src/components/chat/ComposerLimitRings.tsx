@@ -67,7 +67,7 @@ export const ComposerLimitRings = memo(function ComposerLimitRings({
   if (placement === "gutter") {
     return (
       <div
-        className="absolute right-full bottom-1.5 me-0.5 hidden flex-col items-end gap-1 sm:flex"
+        className="absolute right-full bottom-1.5 hidden flex-col items-start gap-1 sm:flex"
         data-composer-context-control
       >
         {pools.map((pool) => (
@@ -151,7 +151,7 @@ function LimitRing({
       render={
         <ComposerControl
           size="xs"
-          className={weeklyLabel ? "gap-px px-0.5" : "px-1"}
+          className={weeklyLabel ? "gap-1 ps-px pe-0.5" : "px-1"}
           render={
             <Link
               to="/usage"
@@ -174,9 +174,6 @@ function LimitRing({
         </div>
       }
     >
-      {weeklyLabel ? (
-        <span className="text-3xs text-muted-foreground tabular-nums">{weeklyLabel}</span>
-      ) : null}
       <span className="relative inline-flex size-5 items-center justify-center" style={{ color }}>
         <svg aria-hidden viewBox="0 0 20 20" className="absolute inset-0 size-5 -rotate-90">
           <circle
@@ -204,6 +201,9 @@ function LimitRing({
         </svg>
         <ProviderInstanceIcon driverKind={pool.driver} displayName={label} iconClassName="size-3" />
       </span>
+      {weeklyLabel ? (
+        <span className="text-3xs text-muted-foreground tabular-nums">{weeklyLabel}</span>
+      ) : null}
     </SharedTooltipTrigger>
   );
 }
