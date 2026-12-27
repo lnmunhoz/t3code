@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-27 — Limit rings show time until the weekly reset
+
+**What:** In the gutter column left of the composer, each provider limit ring has a short label on its left with the time until its weekly window resets: whole days ("6d") from one day out, otherwise hours rounded up ("15h", at least "1h"). The label has at most three characters, so the column still fits the 3rem gutter at full chat width. A provider with no weekly window shows no label. The phone strip keeps the rings without labels. Change is in `ComposerLimitRings.tsx`.
+
+**Why:** "Can we display on the side of each like the number of days until the weekly reset? For example 2d, 1h, 15h"
+
 ## 2026-12-18 — Limit rings move to a column left of the composer
 
 **What:** On screens 640px and wider, the provider limit rings stack vertically in the empty gutter to the left of the composer card, aligned to its bottom. The tooltip opens to the right. The rings no longer depend on the context strip, so they also show in active threads where the strip is hidden. Below 640px the chat lane has no gutter, so the rings stay in the strip (both layout groups) as before. `ComposerLimitRings.tsx` takes a `placement` prop (`"gutter"` or `"strip"`); `ChatView.tsx` renders the gutter column inside `ComposerSurface.Host`.

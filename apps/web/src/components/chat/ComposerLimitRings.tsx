@@ -41,9 +41,13 @@ function headlineWindows(pool: LimitPool, windows: readonly LimitPoolWindow[]) {
   return headline.length > 0 ? headline : windows.slice(0, 1);
 }
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
 /**
  * One ring per provider with limits, filled by the tightest of its session and weekly windows.
- * `gutter` stacks them beside the composer card; the strip keeps them only on phones, where the lane has no gutter.
+ * `gutter` stacks them beside the composer card, each with the time left until its weekly reset;
+ * the strip keeps them only on phones, where the lane has no gutter.
  */
 export const ComposerLimitRings = memo(function ComposerLimitRings({
   environmentId,
@@ -63,11 +67,11 @@ export const ComposerLimitRings = memo(function ComposerLimitRings({
   if (placement === "gutter") {
     return (
       <div
-        className="absolute right-full bottom-1.5 me-2 hidden flex-col items-center gap-1 sm:flex"
+        className="absolute right-full bottom-1.5 me-0.5 hidden flex-col items-end gap-1 sm:flex"
         data-composer-context-control
       >
         {pools.map((pool) => (
-          <LimitRing key={pool.driver} pool={pool} now={now} tooltipSide="right" />
+          <LimitRing key={pool.driver} pool={pool} now={now} tooltipSide="right" showWeeklyReset />
         ))}
       </div>
     );
@@ -88,10 +92,12 @@ function LimitRing({
   pool,
   now,
   tooltipSide,
+  showWeeklyReset = false,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
   readonly tooltipSide: "top" | "right";
+  readonly showWeeklyReset?: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -101,6 +107,17 @@ function LimitRing({
   const windows = displayLimitWindows(pool);
   const left = Math.min(...headlineWindows(pool, windows).map((window) => window.remainingPercent));
   const displayed = usageLimitDisplayPercent(left, showUsed);
+  const weekly = headlineWindows(pool, windows).find((window) => window.kind === "weekly");
+  const weeklyReset = weekly && showWeeklyReset ? nextPoolReset(weekly, now) : null;
+  const weeklyIn = weeklyReset ? weeklyReset.at - now : null;
+  // One unit at most three characters wide, so the column still fits the gutter at full chat width.
+  const weeklyHours = weeklyIn === null ? null : Math.max(1, Math.ceil(weeklyIn / HOUR));
+  const weeklyLabel =
+    weeklyIn === null || weeklyHours === null
+      ? null
+      : weeklyHours >= 24
+        ? gt`${{ days: Math.floor(weeklyIn / DAY) || 1 }}d`
+        : gt`${{ hours: weeklyHours }}h`;
   const color = left <= 10 ? "var(--error)" : left <= 20 ? "var(--warning)" : barColor(pool.driver);
   const ariaValue = showUsed ? gt`${{ used: displayed }}% used` : gt`${{ left }}% left`;
   const lines = windows.map((window) => {
@@ -134,7 +151,7 @@ function LimitRing({
       render={
         <ComposerControl
           size="xs"
-          className="px-1"
+          className={weeklyLabel ? "gap-px px-0.5" : "px-1"}
           render={
             <Link
               to="/usage"
@@ -157,6 +174,9 @@ function LimitRing({
         </div>
       }
     >
+      {weeklyLabel ? (
+        <span className="text-3xs text-muted-foreground tabular-nums">{weeklyLabel}</span>
+      ) : null}
       <span className="relative inline-flex size-5 items-center justify-center" style={{ color }}>
         <svg aria-hidden viewBox="0 0 20 20" className="absolute inset-0 size-5 -rotate-90">
           <circle
