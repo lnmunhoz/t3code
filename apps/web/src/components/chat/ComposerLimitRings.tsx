@@ -151,7 +151,7 @@ function LimitRing({
       render={
         <ComposerControl
           size="xs"
-          className={weeklyLabel ? "gap-1 ps-px pe-0.5" : "px-1"}
+          className={weeklyLabel ? "gap-1.5 ps-0 pe-0.5" : "px-1"}
           render={
             <Link
               to="/usage"
@@ -202,7 +202,7 @@ function LimitRing({
         <ProviderInstanceIcon driverKind={pool.driver} displayName={label} iconClassName="size-3" />
       </span>
       {weeklyLabel ? (
-        <span className="text-3xs text-muted-foreground tabular-nums">{weeklyLabel}</span>
+        <span className="text-3xs text-foreground tabular-nums">{weeklyLabel}</span>
       ) : null}
     </SharedTooltipTrigger>
   );

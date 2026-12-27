@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-27 — Weekly-reset labels get brighter text and more spacing
+
+**What:** The weekly-reset label next to each gutter ring uses the normal foreground color instead of muted gray, and the gap between ring and label grows from 4px to 6px. The left padding is gone so the column still fits the 3rem gutter: 42.7px for "6d", 48.8px worst case for "23h" (measured). Change is in `ComposerLimitRings.tsx`.
+
+**Why:** Asked whether "the text" meant the move to the right side, the user answered: "right, brighter and more spacing".
+
 ## 2026-12-27 — Weekly-reset labels move right of the rings
 
 **What:** The weekly-reset label now sits to the right of each gutter ring with a 4px gap, between the ring and the composer card. The rings stay in one left-aligned column. The side padding is smaller, so the worst case ("23h") still fits the 3rem gutter (47.8px measured). Change is in `ComposerLimitRings.tsx`.
