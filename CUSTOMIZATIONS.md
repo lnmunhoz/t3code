@@ -6,6 +6,12 @@ Each entry: date, title, what changed, and why.
 
 ---
 
+## 2026-12-27 — More space between the weekly-reset labels and the composer
+
+**What:** The gutter column of limit rings gets a 4px end margin, so each weekly-reset label sits 6px from the composer card (it was 2px). Typical labels ("6d") still fit the 3rem gutter (46.7px). A label under one day ("23h") makes the column 52.8px, about 5px past the gutter, which can only clip at full chat width. Change is in `ComposerLimitRings.tsx`.
+
+**Why:** "a bit more space to the right also"
+
 ## 2026-12-27 — Weekly-reset labels get brighter text and more spacing
 
 **What:** The weekly-reset label next to each gutter ring uses the normal foreground color instead of muted gray, and the gap between ring and label grows from 4px to 6px. The left padding is gone so the column still fits the 3rem gutter: 42.7px for "6d", 48.8px worst case for "23h" (measured). Change is in `ComposerLimitRings.tsx`.

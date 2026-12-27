@@ -67,7 +67,7 @@ export const ComposerLimitRings = memo(function ComposerLimitRings({
   if (placement === "gutter") {
     return (
       <div
-        className="absolute right-full bottom-1.5 hidden flex-col items-start gap-1 sm:flex"
+        className="absolute right-full bottom-1.5 me-1 hidden flex-col items-start gap-1 sm:flex"
         data-composer-context-control
       >
         {pools.map((pool) => (
